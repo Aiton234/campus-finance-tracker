@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n money %}
+{% block title %}{% trans "Categories" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <div class="toolbar"><div class="monthnav"><h1>{% trans "Categories" %}</h1></div></div>
+  <p class="muted lead">{% trans "Rename, add or remove categories. Deleting a category keeps its transactions; they become uncategorised." %}</p>
+
+  <section class="card">
+    <div class="card-head"><h2><svg class="ic"><use href="#i-plus"/></svg>{% trans "New category" %}</h2></div>
+    <form method="post" class="row">{% csrf_token %}
+      {{ form.name }}
+      <button class="btn primary">{% trans "Add" %}</button>
+    </form>
+    {{ form.name.errors }}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2><svg class="ic"><use href="#i-tag"/></svg>{% trans "Your categories" %}</h2><span class="muted">{{ categories|length }}</span></div>
+    <ul class="catlist">
+      {% for c in categories %}
+        <li>
+          <span class="avatar {{ c|cat_color }}">{{ c.name|initial }}</span>
+          <form method="post" action="{% url 'rename_category' c.pk %}" class="rename">{% csrf_token %}
+            <input name="name" value="{{ c.name }}" maxlength="50" aria-label="{% trans 'Name' %}" required>
+            <button class="iconbtn sm" title="{% trans 'Save' %}" aria-label="{% trans 'Save' %}"><svg class="ic"><use href="#i-check"/></svg></button>
+          </form>
+          <span class="muted uses">{% blocktrans count n=c.uses %}{{ n }} transaction{% plural %}{{ n }} transactions{% endblocktrans %}</span>
+          <form method="post" action="{% url 'delete_category' c.pk %}" data-confirm="{% trans 'Delete this category?' %}">{% csrf_token %}
+            <button class="iconbtn sm danger" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><svg class="ic"><use href="#i-trash"/></svg></button>
+          </form>
+        </li>
+      {% empty %}<li class="empty-line">{% trans "No categories yet." %}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

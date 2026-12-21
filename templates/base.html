@@ -1,0 +1,44 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as CUR %}
+<html lang="{{ CUR }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}StudyBudget{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% include "_icons.html" %}
+{% if user.is_authenticated %}
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="" width="30" height="30"><span>StudyBudget</span>
+    </a>
+    <nav class="mainnav" aria-label="{% trans 'Main' %}">
+      {% url 'dashboard' as dash_url %}{% url 'categories' as cat_url %}
+      <a href="{{ dash_url }}" {% if request.path == dash_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-home"/></svg><span>{% trans "Overview" %}</span></a>
+      <a href="{{ cat_url }}" {% if request.path == cat_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-tag"/></svg><span>{% trans "Categories" %}</span></a>
+    </nav>
+    <div class="top-right">
+      {% include "_lang.html" %}
+      <span class="userchip" title="{{ user.username }}"><span class="avatar">{{ user.username|first|upper }}</span><span class="uname">{{ user.username }}</span></span>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+        <button class="iconbtn" title="{% trans 'Log out' %}" aria-label="{% trans 'Log out' %}"><svg class="ic"><use href="#i-logout"/></svg></button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main class="{% block main_class %}page{% endblock %}">{% block content %}{% endblock %}</main>
+{% block toasts %}{% if messages %}
+<div class="toasts" role="status">{% for m in messages %}<div class="toast {{ m.tags }}"><svg class="ic"><use href="#i-check"/></svg>{{ m }}</div>{% endfor %}</div>
+{% endif %}{% endblock %}
+<script src="{% static 'vendor/htmx.min.js' %}"></script>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

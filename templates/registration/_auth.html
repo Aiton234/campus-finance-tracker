@@ -1,0 +1,34 @@
+{% load i18n static %}
+<div class="auth">
+  <div class="auth-hero">
+    <a class="brand light" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34"><span>StudyBudget</span></a>
+    <h2>{% trans "How much can I still spend this month?" %}</h2>
+    <ul>
+      <li><svg class="ic"><use href="#i-check"/></svg>{% trans "Add an expense in three taps" %}</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>{% trans "Monthly and category limits with warnings at 75%, 90% and 100%" %}</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>{% trans "Tenge or dollars, chart by category, CSV export" %}</li>
+    </ul>
+    <div class="hero-card" aria-hidden="true">
+      <span class="muted">{% trans "Left to spend" %}</span><b>42 500 ₸</b>
+      <div class="meter"><progress class="s-warn75" max="100" value="78"></progress></div>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-lang">{% include "_lang.html" %}</div>
+    <section class="card auth-card">
+      <h1>{{ heading }}</h1>
+      <form method="post" class="stack">{% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for f in form %}
+          <div class="field">
+            <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+            {{ f.errors }}
+            {% if f.help_text and register %}<details class="help"><summary>{% trans "Requirements" %}</summary>{{ f.help_text|safe }}</details>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="btn primary block">{{ submit }}</button>
+      </form>
+      <p class="switch">{{ switch_text }} <a href="{{ switch_url }}">{{ switch_link }}</a></p>
+    </section>
+  </div>
+</div>

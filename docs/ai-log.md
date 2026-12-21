@@ -1,0 +1,10 @@
+# AI log
+
+Required by the course syllabus (section 6). Add a row for every significant AI interaction.
+Do not leave this file as-is: write the prompts you really used and what you changed yourself.
+
+| Date | Tool | Prompt (short) | What AI produced | What I checked / changed |
+|------|------|----------------|------------------|--------------------------|
+| 2026-12-13 | Claude (Anthropic) | Topic options, charter and PA1 draft | Draft documents, related-work sources | (fill in: facts and links I verified) |
+| 2026-12-13 | Claude (Anthropic) | "Build the StudyBudget Django project" | Initial code, tests, CI, Docker, README | (fill in: what I read, ran and changed) |
+| 2026-12-18 | Claude (Anthropic) | "Finish the MVP and make a nice interface" | Edit transactions, custom categories, per-category limits, 75/90/100% warnings, new UI (CSS, templates), Russian strings, tests, `seed_demo` | (fill in: what I tested myself and changed) |

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Log in" %} · StudyBudget{% endblock %}
+{% block main_class %}bare{% endblock %}
+{% block content %}{% url 'register' as reg %}
+{% trans "Welcome back" as heading %}{% trans "Log in" as submit %}{% trans "New here?" as switch_text %}{% trans "Create an account" as switch_link %}
+{% include "registration/_auth.html" with switch_url=reg %}
+{% endblock %}

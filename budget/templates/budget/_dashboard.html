@@ -1,0 +1,208 @@
+{% load i18n money %}
+<div id="dashboard" class="dash">
+  {# ---------- toolbar: month navigation, currency, export ---------- #}
+  <div class="toolbar">
+    <div class="monthnav">
+      <a class="iconbtn" href="?month={{ prev_key }}" hx-get="?month={{ prev_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Previous month' %}"><svg class="ic"><use href="#i-left"/></svg></a>
+      <h1>{{ month|date:"F Y" }}</h1>
+      <a class="iconbtn" href="?month={{ next_key }}" hx-get="?month={{ next_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Next month' %}"><svg class="ic"><use href="#i-right"/></svg></a>
+      {% if not is_current_month %}<a class="btn ghost sm" href="?" hx-get="?" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">{% trans "Today" %}</a>{% endif %}
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="{% trans 'Display currency' %}">
+        <a class="{% if display_currency == 'KZT' %}on{% endif %}" href="?month={{ month_key }}&cur=KZT" hx-get="?month={{ month_key }}&cur=KZT" hx-target="#dashboard" hx-swap="outerHTML">₸ KZT</a>
+        <a class="{% if display_currency == 'USD' %}on{% endif %}" href="?month={{ month_key }}&cur=USD" hx-get="?month={{ month_key }}&cur=USD" hx-target="#dashboard" hx-swap="outerHTML">$ USD</a>
+      </div>
+      <a class="btn ghost" href="{% url 'export_csv' %}?month={{ month_key }}"><svg class="ic"><use href="#i-down"/></svg>CSV</a>
+    </div>
+  </div>
+  <p class="rate muted">{% blocktrans with rate=usd_rate|floatformat:2 %}Rate: 1 USD = {{ rate }} ₸{% endblocktrans %}</p>
+
+  {% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {{ m.tags }}"><svg class="ic"><use href="#i-check"/></svg>{{ m }}</div>{% endfor %}</div>{% endif %}
+
+  {# ---------- headline numbers ---------- #}
+  <section class="stats">
+    <div class="stat income">
+      <span class="stat-ic"><svg class="ic"><use href="#i-up-arrow"/></svg></span>
+      <span class="stat-label">{% trans "Income" %}</span><b>{% money summary.income %}</b>
+    </div>
+    <div class="stat expense">
+      <span class="stat-ic"><svg class="ic"><use href="#i-down-arrow"/></svg></span>
+      <span class="stat-label">{% trans "Expenses" %}</span><b>{% money summary.expense %}</b>
+    </div>
+    <div class="stat balance {% if summary.balance < 0 %}neg{% endif %}">
+      <span class="stat-ic"><svg class="ic"><use href="#i-wallet"/></svg></span>
+      <span class="stat-label">{% trans "Balance" %}</span><b>{% money summary.balance %}</b>
+    </div>
+    <div class="stat left s-{{ summary.status|default:'none' }}">
+      <span class="stat-ic"><svg class="ic"><use href="#i-target"/></svg></span>
+      <span class="stat-label">{% trans "Left to spend" %}</span>
+      {% if summary.limit %}<b>{% if summary.remaining < 0 %}−{% money summary.over %}{% else %}{% money summary.remaining %}{% endif %}</b>
+      {% else %}<b class="muted">—</b>{% endif %}
+    </div>
+  </section>
+
+  <div class="layout">
+    {# ---------- quick add / edit ---------- #}
+    <aside class="side">
+      <section class="card {% if editing %}editing{% endif %}" id="txform">
+        <div class="card-head">
+          <h2>{% if editing %}<svg class="ic"><use href="#i-edit"/></svg>{% trans "Edit transaction" %}{% else %}<svg class="ic"><use href="#i-plus"/></svg>{% trans "Add transaction" %}{% endif %}</h2>
+          {% if editing %}<a class="btn ghost sm" href="?month={{ month_key }}" hx-get="?month={{ month_key }}" hx-target="#dashboard" hx-swap="outerHTML">{% trans "Cancel" %}</a>{% endif %}
+        </div>
+        {% if editing %}{% url 'edit_transaction' editing.pk as tx_url %}{% else %}{% url 'add_transaction' as tx_url %}{% endif %}
+        <form method="post" action="{{ tx_url }}" hx-post="{{ tx_url }}" hx-target="#dashboard" hx-swap="outerHTML" class="txform">
+          {% csrf_token %}
+          <input type="hidden" name="month" value="{{ month_key }}">
+          {{ form.non_field_errors }}
+          <div class="seg kind" role="radiogroup" aria-label="{{ form.kind.label }}">
+            {% for radio in form.kind %}<label class="{{ radio.data.value }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+          </div>
+          {{ form.kind.errors }}
+          <div class="field">
+            <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+            <div class="amount-row">{{ form.amount }}{{ form.currency }}</div>
+            {{ form.amount.errors }}{{ form.currency.errors }}
+          </div>
+          <div class="field f-category">
+            <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}{{ form.category.errors }}
+          </div>
+          <div class="two">
+            <div class="field"><label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>{{ form.date }}{{ form.date.errors }}</div>
+            <div class="field"><label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}{{ form.note.errors }}</div>
+          </div>
+          <button class="btn primary block">{% if editing %}{% trans "Save changes" %}{% else %}{% trans "Save" %}{% endif %}</button>
+        </form>
+      </section>
+    </aside>
+
+    <div class="main">
+      {# ---------- monthly limit ---------- #}
+      <section class="card limit s-{{ summary.status|default:'none' }}">
+        <div class="card-head">
+          <h2><svg class="ic"><use href="#i-target"/></svg>{% trans "Monthly limit" %}</h2>
+          {% if summary.limit %}<span class="pill s-{{ summary.status }}">{{ summary.percent|floatformat:"-1" }}%</span>{% endif %}
+        </div>
+        {% if summary.limit %}
+          <div class="limit-nums">
+            <div><span class="muted">{% trans "Spent" %}</span><b>{% money summary.expense %}</b></div>
+            <div class="r"><span class="muted">{% trans "Limit" %}</span><b>{% money summary.limit %}</b></div>
+          </div>
+          <div class="meter big">
+            <progress class="s-{{ summary.status }}" max="100" value="{{ summary.bar }}">{{ summary.percent }}%</progress>
+            <i class="mark m75" title="75%"></i><i class="mark m90" title="90%"></i>
+          </div>
+          <div class="meter-scale"><span>0</span><span class="p75">75%</span><span class="p90">90%</span><span>100%</span></div>
+          {% if summary.status == 'exceeded' %}
+            <p class="alert danger" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "Limit exceeded by" %} {% money summary.over %}</p>
+          {% elif summary.status == 'reached' %}
+            <p class="alert danger" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "You have reached 100% of your limit." %}</p>
+          {% elif summary.status == 'warn90' %}
+            <p class="alert warn" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "Warning: you have used 90% of your limit." %}</p>
+          {% elif summary.status == 'warn75' %}
+            <p class="alert notice" role="alert"><svg class="ic"><use href="#i-info"/></svg>{% trans "Heads up: you have used 75% of your limit." %}</p>
+          {% endif %}
+        {% else %}
+          <p class="empty-line">{% trans "No limit set for this month. Set one to get warnings at 75%, 90% and 100%." %}</p>
+        {% endif %}
+        <details class="inline-form" {% if not summary.limit or limit_form.errors %}open{% endif %}>
+          <summary>{% if summary.limit %}{% trans "Change limit" %}{% else %}{% trans "Set limit" %}{% endif %}</summary>
+          <form hx-post="{% url 'set_limit' %}" hx-target="#dashboard" hx-swap="outerHTML" method="post" action="{% url 'set_limit' %}" class="row">
+            {% csrf_token %}<input type="hidden" name="month" value="{{ month_key }}">
+            {{ limit_form.amount }}
+            <button class="btn primary">{% trans "Set limit" %}</button>
+          </form>
+          {{ limit_form.amount.errors }}
+        </details>
+      </section>
+
+      {# ---------- per-category limits ---------- #}
+      <section class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-tag"/></svg>{% trans "Category limits" %}</h2></div>
+        {% for b in summary.category_budgets %}
+          <div class="budget">
+            <span class="dot {{ b.id|cat_color }}"></span>
+            <span class="b-name">{{ b.name }}</span>
+            <span class="b-nums">{% money b.spent %} <span class="muted">/ {% money b.limit %}</span></span>
+            <span class="pill sm s-{{ b.status }}">{{ b.percent|floatformat:0 }}%</span>
+            <form hx-post="{% url 'delete_category_limit' b.limit_id %}" hx-target="#dashboard" hx-swap="outerHTML" method="post" action="{% url 'delete_category_limit' b.limit_id %}">
+              {% csrf_token %}<button class="iconbtn sm" aria-label="{% trans 'Remove limit' %}" title="{% trans 'Remove limit' %}"><svg class="ic"><use href="#i-x"/></svg></button>
+            </form>
+            <div class="meter"><progress class="s-{{ b.status }}" max="100" value="{{ b.bar }}"></progress></div>
+            {% if b.status == 'exceeded' %}<p class="b-msg danger">{% trans "Over by" %} {% money b.over %}</p>
+            {% elif b.status == 'reached' %}<p class="b-msg danger">{% trans "Limit reached" %}</p>
+            {% elif b.status == 'warn90' %}<p class="b-msg warn">{% trans "90% used" %}</p>
+            {% elif b.status == 'warn75' %}<p class="b-msg notice">{% trans "75% used" %}</p>{% endif %}
+          </div>
+        {% empty %}
+          <p class="empty-line">{% trans "Set a limit for a category, for example Food or Entertainment." %}</p>
+        {% endfor %}
+        <form hx-post="{% url 'set_category_limit' %}" hx-target="#dashboard" hx-swap="outerHTML" method="post" action="{% url 'set_category_limit' %}" class="row add-limit">
+          {% csrf_token %}<input type="hidden" name="month" value="{{ month_key }}">
+          {{ cat_limit_form.category }}{{ cat_limit_form.amount }}
+          <button class="btn soft"><svg class="ic"><use href="#i-plus"/></svg>{% trans "Add" %}</button>
+        </form>
+        {{ cat_limit_form.category.errors }}{{ cat_limit_form.amount.errors }}
+      </section>
+
+      {# ---------- chart ---------- #}
+      <section class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-pie"/></svg>{% trans "Expenses by category" %}</h2></div>
+        {% if chart_rows %}
+          <div class="chart-wrap">
+            <div class="chartbox">
+              <canvas id="expenseChart" aria-label="{% trans 'Expenses by category' %}" role="img"></canvas>
+              <div class="chart-center"><span class="muted">{% trans "Total" %}</span><b>{% money summary.expense %}</b></div>
+            </div>
+            <ul class="legend">
+              {% for r in chart_rows %}
+                <li><span class="dot {{ r.id|cat_color }}"></span><span class="l-name">{{ r.name }}</span><span class="l-pct muted">{{ r.pct|floatformat:0 }}%</span><b>{% money r.total %}</b></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {{ chart|json_script:"chart-data" }}
+        {% else %}<p class="empty-line">{% trans "No expenses yet." %}</p>{% endif %}
+      </section>
+
+      {# ---------- transactions ---------- #}
+      <section class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-list"/></svg>{% trans "Transactions" %}</h2><span class="muted">{{ summary.count }}</span></div>
+        {% regroup transactions by date as days %}
+        {% for day in days %}
+          <h3 class="day">{{ day.grouper|date:"j E, l" }}</h3>
+          <ul class="txlist">
+          {% for t in day.list %}
+            <li class="tx {% if editing.pk == t.pk %}is-editing{% endif %}">
+              {% if t.kind == 'income' %}<span class="avatar income"><svg class="ic"><use href="#i-up-arrow"/></svg></span>
+              {% else %}<span class="avatar {{ t.category|cat_color }}">{{ t.category.name|default:"?"|initial }}</span>{% endif %}
+              <span class="tx-main">
+                <span class="tx-title">{% if t.kind == 'income' %}{% trans "Income" %}{% else %}{{ t.category.name|default:_("Uncategorised") }}{% endif %}</span>
+                {% if t.note %}<span class="tx-note">{{ t.note }}</span>{% endif %}
+              </span>
+              <span class="tx-amt {{ t.kind }}">
+                <b>{% if t.kind == 'expense' %}−{% else %}+{% endif %}{% money t.amount_kzt %}</b>
+                {% if t.currency != display_currency %}<small class="muted">{% if t.currency == 'USD' %}${{ t.amount }}{% else %}{{ t.amount|floatformat:0 }} ₸{% endif %}</small>{% endif %}
+              </span>
+              <span class="tx-actions">
+                <a class="iconbtn sm" href="{% url 'edit_transaction' t.pk %}" hx-get="{% url 'edit_transaction' t.pk %}" hx-target="#dashboard" hx-swap="outerHTML" aria-label="{% trans 'Edit' %}" title="{% trans 'Edit' %}"><svg class="ic"><use href="#i-edit"/></svg></a>
+                <form method="post" action="{% url 'delete_transaction' t.pk %}" hx-post="{% url 'delete_transaction' t.pk %}" hx-target="#dashboard" hx-swap="outerHTML" hx-confirm="{% trans 'Delete this transaction?' %}">
+                  {% csrf_token %}<button class="iconbtn sm danger" aria-label="{% trans 'Delete' %}" title="{% trans 'Delete' %}"><svg class="ic"><use href="#i-trash"/></svg></button>
+                </form>
+              </span>
+            </li>
+          {% endfor %}
+          </ul>
+        {% empty %}
+          <div class="empty">
+            <svg class="ic big"><use href="#i-calendar"/></svg>
+            <p>{% trans "No transactions this month." %}</p>
+            <p class="muted">{% trans "Add your first expense or income with the form." %}</p>
+          </div>
+        {% endfor %}
+        {% if hidden_count %}
+          <a class="btn ghost block more" href="?month={{ month_key }}&all=1" hx-get="?month={{ month_key }}&all=1" hx-target="#dashboard" hx-swap="outerHTML">{% blocktrans count n=hidden_count %}Show {{ n }} more{% plural %}Show {{ n }} more{% endblocktrans %}</a>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>

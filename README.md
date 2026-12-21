@@ -1,3 +1,76 @@
 # StudyBudget
+
 A web app that helps university students track income and expenses, set a monthly spending limit and see warnings
-Name creater Ghani 
+before they overspend. Amounts can be entered and shown in tenge (₸) or US dollars ($). English and Russian interface.
+
+Course project: Capstone Project CP 2026, Astana IT University (individual project, Ghani Muratbaev, SE-2403).
+
+## Features (MVP, charter F1–F7)
+- F1 Register / log in / log out; every user sees only their own data.
+- F2 Add, edit and delete income and expenses (KZT or USD) with notes. An edit keeps the exchange rate from entry time.
+- F3 Default categories (created in the user's language) plus custom categories: add, rename, delete
+  (transactions of a deleted category are kept as "uncategorised").
+- F4 Monthly limit and per-category limits for each month.
+- F5 Dashboard: income, expenses, balance, money left to spend, doughnut chart by category, transactions grouped by day.
+- F6 Warnings at exactly 75%, 90% and 100% of a limit (monthly and per category), plus the amount over the limit.
+- F7 CSV export of the month.
+- Display currency switch (KZT / USD). The USD rate comes from the National Bank of Kazakhstan feed
+  (`python manage.py update_rates`); until the first download a fallback rate from `FALLBACK_USD_KZT` is used.
+  Each transaction stores the rate used at entry time, so old reports never change.
+- Quick entry without page reloads (HTMX): amount → category → Save, three interactions from the dashboard.
+- Responsive interface (phone and desktop), light and dark theme (follows the system), English and Russian.
+
+## Run on Windows (PowerShell, Python 3.14)
+```powershell
+git clone https://github.com/Aiton234/campus-finance-tracker.git
+cd campus-finance-tracker
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+copy .env.example .env          # contains DJANGO_DEBUG=1 for local work
+python manage.py migrate
+python manage.py update_rates   # optional, needs internet
+python manage.py seed_demo      # optional: "demo" user with sample data, prints the password
+python manage.py runserver
+```
+Open http://127.0.0.1:8000/ and create an account. Language: EN/RU buttons in the header.
+
+## Tests and checks
+```powershell
+pytest budget --cov=budget      # 60 tests
+ruff check .
+bandit -q -r budget config -c pyproject.toml
+pip-audit -r requirements.txt
+```
+The same steps run in GitHub Actions (`.github/workflows/ci.yml`).
+
+On Windows, bandit may not apply `exclude_dirs` to `budget\tests` (backslash paths) and then reports `assert` in tests;
+add `-x "*\tests\*"` locally. CI on Linux is not affected.
+
+After editing `locale/ru/LC_MESSAGES/django.po`, rebuild the `.mo` file with `python scripts/compile_messages.py`
+(no GNU gettext needed). Note: in `{% trans %}` strings a literal `%` must be written as `%%` in the `.po` msgid.
+
+## Docker with PostgreSQL
+Create `.env` with `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` (long random values), then `docker compose up --build`.
+For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: "0"` from `docker-compose.yml`.
+
+## Project layout
+- `budget/models.py` – data model (Category, Transaction, MonthlyLimit, CategoryLimit, ExchangeRate)
+- `budget/services.py` – money conversion, monthly summary, limit status, NBRK rate parsing
+- `budget/views.py`, `forms.py`, `templates/` – web layer (HTMX returns the `_dashboard.html` fragment)
+- `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files)
+- `budget/tests/` – unit and integration tests
+- `docs/ai-log.md` – AI usage log required by the course
+
+## Security notes
+Passwords hashed by Django (min. length 10), CSRF protection on all POSTs, per-user data isolation (tested),
+Content-Security-Policy without inline scripts, XML feed parsed with `defusedxml`, CSV export protected against
+formula injection, no secrets in the repository.
+
+## Known limitations
+- No login rate limiting yet (planned for PA4 security work).
+- The live NBRK feed could not be called from the build environment; parsing is tested on a sample document. Run
+  `update_rates` once and check the printed rate against nationalbank.kz.
+- The UI was checked in a desktop browser (light/dark, phone width 375 px, EN/RU); not yet tested in Safari/iOS.
+- The dashboard shows the latest 50 transactions of a month, with a "Show more" link for the rest.
+- Fallback rate 469.33 ₸ per USD is from 12–14 December 2026 and must be refreshed.

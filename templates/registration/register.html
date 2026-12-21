@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Create an account" %} · StudyBudget{% endblock %}
+{% block main_class %}bare{% endblock %}
+{% block content %}{% url 'login' as login_url %}
+{% trans "Create an account" as heading %}{% trans "Sign up" as submit %}{% trans "I already have an account" as switch_text %}{% trans "Log in" as switch_link %}
+{% include "registration/_auth.html" with switch_url=login_url register=True %}
+{% endblock %}

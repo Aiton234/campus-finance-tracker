@@ -1,0 +1,6 @@
+{% load i18n %}{% get_current_language as CUR %}
+<form action="{% url 'set_language' %}" method="post" class="seg seg-sm" aria-label="{% trans 'Language' %}">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button name="language" value="en" {% if CUR == 'en' %}class="on" aria-pressed="true"{% endif %}>EN</button>
+  <button name="language" value="ru" {% if CUR == 'ru' %}class="on" aria-pressed="true"{% endif %}>RU</button>
+</form>

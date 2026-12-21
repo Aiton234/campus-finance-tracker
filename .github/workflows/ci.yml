@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: bandit -q -r budget config -c pyproject.toml
+      - run: pip-audit -r requirements.txt
+      - run: pytest budget --cov=budget --cov-fail-under=85
+        env:
+          DJANGO_DEBUG: "1"

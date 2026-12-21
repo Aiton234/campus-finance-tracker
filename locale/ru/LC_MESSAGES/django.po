@@ -1,0 +1,317 @@
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Income"
+msgstr "Доход"
+
+msgid "Expense"
+msgstr "Расход"
+
+msgid "Expenses"
+msgstr "Расходы"
+
+msgid "Balance"
+msgstr "Баланс"
+
+msgid "The date cannot be in the future."
+msgstr "Дата не может быть в будущем."
+
+msgid "Choose a category for an expense."
+msgstr "Выберите категорию для расхода."
+
+msgid "Monthly limit (₸)"
+msgstr "Месячный лимит (₸)"
+
+msgid "Transaction saved."
+msgstr "Операция сохранена."
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+msgid "Sign up"
+msgstr "Зарегистрироваться"
+
+msgid "I already have an account"
+msgstr "У меня уже есть аккаунт"
+
+msgid "Rate: 1 USD = %(rate)s ₸"
+msgstr "Курс: 1 USD = %(rate)s ₸"
+
+msgid "Monthly limit"
+msgstr "Месячный лимит"
+
+msgid "Used %(pct)s%% of the limit"
+msgstr "Использовано %(pct)s%% лимита"
+
+msgid "No limit set for this month."
+msgstr "Лимит на этот месяц не задан."
+
+msgid "Set limit"
+msgstr "Задать лимит"
+
+msgid "Add transaction"
+msgstr "Добавить операцию"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Expenses by category"
+msgstr "Расходы по категориям"
+
+msgid "No expenses yet."
+msgstr "Расходов пока нет."
+
+msgid "Transactions"
+msgstr "Операции"
+
+msgid "Delete this transaction?"
+msgstr "Удалить эту операцию?"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "No transactions this month."
+msgstr "В этом месяце операций нет."
+
+msgid "Limit exceeded by"
+msgstr "Лимит превышен на"
+
+msgid "75%% used"
+msgstr "Использовано 75%%"
+
+msgid "90%% used"
+msgstr "Использовано 90%%"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Add an expense in three taps"
+msgstr "Расход добавляется в три касания"
+
+msgid "Add your first expense or income with the form."
+msgstr "Добавьте первый расход или доход через форму."
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Category added."
+msgstr "Категория добавлена."
+
+msgid "Category deleted."
+msgstr "Категория удалена."
+
+msgid "Category limits"
+msgstr "Лимиты по категориям"
+
+msgid "Category renamed."
+msgstr "Категория переименована."
+
+msgid "Category…"
+msgstr "Категория…"
+
+msgid "Change limit"
+msgstr "Изменить лимит"
+
+msgid "Changes saved."
+msgstr "Изменения сохранены."
+
+msgid "Choose…"
+msgstr "Выберите…"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Delete this category?"
+msgstr "Удалить эту категорию?"
+
+msgid "Display currency"
+msgstr "Валюта отображения"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Edit transaction"
+msgstr "Изменить операцию"
+
+msgid "Enter a name."
+msgstr "Введите название."
+
+msgid "Heads up: you have used 75%% of your limit."
+msgstr "Обратите внимание: использовано 75%% лимита."
+
+msgid "How much can I still spend this month?"
+msgstr "Сколько я ещё могу потратить в этом месяце?"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Left to spend"
+msgstr "Осталось потратить"
+
+msgid "Limit"
+msgstr "Лимит"
+
+msgid "Limit (₸)"
+msgstr "Лимит (₸)"
+
+msgid "Limit in ₸"
+msgstr "Лимит в ₸"
+
+msgid "Limit reached"
+msgstr "Лимит исчерпан"
+
+msgid "Main"
+msgstr "Главное меню"
+
+msgid "Monthly and category limits with warnings at 75%%, 90%% and 100%%"
+msgstr ""
+"Лимиты на месяц и по категориям с предупреждениями на 75%%, 90%% и 100%%"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "New category"
+msgstr "Новая категория"
+
+msgid "New here?"
+msgstr "Впервые здесь?"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "No categories yet."
+msgstr "Категорий пока нет."
+
+msgid ""
+"No limit set for this month. Set one to get warnings at 75%%, 90%% and "
+"100%%."
+msgstr ""
+"Лимит на этот месяц не задан. Задайте его, чтобы получать предупреждения на "
+"75%%, 90%% и 100%%."
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "Over by"
+msgstr "Превышение на"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Remove limit"
+msgstr "Убрать лимит"
+
+msgid ""
+"Rename, add or remove categories. Deleting a category keeps its "
+"transactions; they become uncategorised."
+msgstr ""
+"Переименовывайте, добавляйте и удаляйте категории. При удалении категории её"
+" операции сохраняются и остаются без категории."
+
+msgid "Requirements"
+msgstr "Требования"
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Set a limit for a category, for example Food or Entertainment."
+msgstr "Задайте лимит для категории, например «Еда» или «Развлечения»."
+
+msgid "Spent"
+msgstr "Потрачено"
+
+msgid "Tenge or dollars, chart by category, CSV export"
+msgstr "Тенге или доллары, диаграмма по категориям, экспорт в CSV"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Total"
+msgstr "Всего"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Uncategorised"
+msgstr "Без категории"
+
+msgid "Warning: you have used 90%% of your limit."
+msgstr "Внимание: использовано 90%% лимита."
+
+msgid "Welcome back"
+msgstr "С возвращением"
+
+msgid "You already have this category."
+msgstr "Такая категория уже есть."
+
+msgid "You have reached 100%% of your limit."
+msgstr "Вы израсходовали 100%% лимита."
+
+msgid "Your categories"
+msgstr "Ваши категории"
+
+msgid "e.g. Coffee"
+msgstr "например, Кофе"
+
+msgid "e.g. lunch at the canteen"
+msgstr "например, обед в столовой"
+
+msgid "Food"
+msgstr "Еда"
+
+msgid "Transport"
+msgstr "Транспорт"
+
+msgid "Housing"
+msgstr "Жильё"
+
+msgid "Education"
+msgstr "Учёба"
+
+msgid "Entertainment"
+msgstr "Развлечения"
+
+msgid "Health"
+msgstr "Здоровье"
+
+msgid "Other"
+msgstr "Другое"
+
+#, python-format
+msgid "Show %(n)s more"
+msgid_plural "Show %(n)s more"
+msgstr[0] "Показать ещё %(n)s"
+msgstr[1] "Показать ещё %(n)s"
+msgstr[2] "Показать ещё %(n)s"
+
+#, python-format
+msgid "%(n)s transaction"
+msgid_plural "%(n)s transactions"
+msgstr[0] "%(n)s операция"
+msgstr[1] "%(n)s операции"
+msgstr[2] "%(n)s операций"
