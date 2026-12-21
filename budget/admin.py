@@ -1,5 +1,5 @@
 from django.contrib import admin
 
-from .models import Category, CategoryLimit, ExchangeRate, MonthlyLimit, Transaction
+from .models import Category, CategoryLimit, ExchangeRate, MerchantRule, MonthlyLimit, Transaction
 
-admin.site.register([Category, CategoryLimit, ExchangeRate, MonthlyLimit, Transaction])
+admin.site.register([Category, CategoryLimit, ExchangeRate, MerchantRule, MonthlyLimit, Transaction])

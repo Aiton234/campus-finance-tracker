@@ -3,3 +3,4 @@ psycopg[binary]>=3.3,<3.4
 whitenoise>=6.9,<7
 defusedxml>=0.7.1,<0.8
 tzdata
+pypdf>=6.0,<8

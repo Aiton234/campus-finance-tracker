@@ -13,7 +13,13 @@ Course project: Capstone Project CP 2026, Astana IT University (individual proje
 - F4 Monthly limit and per-category limits for each month.
 - F5 Dashboard: income, expenses, balance, money left to spend, doughnut chart by category, transactions grouped by day.
 - F6 Warnings at exactly 75%, 90% and 100% of a limit (monthly and per category), plus the amount over the limit.
-- F7 CSV export of the month.
+- F7 CSV export of the month ("Download CSV" tile; opens in Excel).
+- Bank statement import: upload a Kaspi Gold PDF statement; every operation is read, a category is suggested
+  (keywords such as Magnum → Food, Yandex Go → Transport, plus rules learned from the user's own corrections),
+  duplicates are detected, and nothing is saved until the user confirms the list. The file is not stored.
+- Receipt QR scan: the QR code of a fiscal receipt (Kazakhstan OFD, e.g. consumer.oofd.kz) is decoded in the browser
+  (camera or photo, jsQR); the amount and date fill the add form, the user chooses the category.
+  The camera needs HTTPS or localhost; on a phone over plain HTTP use "Upload photo".
 - Display currency switch (KZT / USD). The USD rate comes from the National Bank of Kazakhstan feed
   (`python manage.py update_rates`); until the first download a fallback rate from `FALLBACK_USD_KZT` is used.
   Each transaction stores the rate used at entry time, so old reports never change.
@@ -37,7 +43,7 @@ Open http://127.0.0.1:8000/ and create an account. Language: EN/RU buttons in th
 
 ## Tests and checks
 ```powershell
-pytest budget --cov=budget      # 60 tests
+pytest budget --cov=budget      # 88 tests
 ruff check .
 bandit -q -r budget config -c pyproject.toml
 pip-audit -r requirements.txt
@@ -57,6 +63,7 @@ For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: 
 ## Project layout
 - `budget/models.py` – data model (Category, Transaction, MonthlyLimit, CategoryLimit, ExchangeRate)
 - `budget/services.py` – money conversion, monthly summary, limit status, NBRK rate parsing
+- `budget/importers.py` – statement parsing (pypdf), automatic categories, receipt QR parsing
 - `budget/views.py`, `forms.py`, `templates/` – web layer (HTMX returns the `_dashboard.html` fragment)
 - `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files)
 - `budget/tests/` – unit and integration tests
@@ -73,4 +80,11 @@ formula injection, no secrets in the repository.
   `update_rates` once and check the printed rate against nationalbank.kz.
 - The UI was checked in a desktop browser (light/dark, phone width 375 px, EN/RU); not yet tested in Safari/iOS.
 - The dashboard shows the latest 50 transactions of a month, with a "Show more" link for the rest.
+- Statement import was tested on a synthetic PDF in the Kaspi layout (`budget/tests/fixtures`), not on a real
+  statement. If a real statement is not recognised, compare its text with the format described in `importers.py`.
+- Receipt QR codes give only the total and the date (no shop name), so the category is chosen by the user.
 - Fallback rate 469.33 ₸ per USD is from 12–14 December 2026 and must be refreshed.
+
+## Third-party files
+- Chart.js (MIT), htmx (BSD-2), jsQR 1.4.0 (Apache-2.0) in `static/vendor/`
+- Manrope font (SIL OFL 1.1, via Fontsource) in `static/fonts/`

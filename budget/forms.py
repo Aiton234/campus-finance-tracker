@@ -132,3 +132,19 @@ class RegisterForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ["username"]
+
+
+class StatementUploadForm(forms.Form):
+    MAX_SIZE = 5 * 1024 * 1024
+    file = forms.FileField(
+        label=_("Statement file"),
+        widget=forms.ClearableFileInput(attrs={"accept": ".pdf,.txt,.csv,application/pdf"}),
+    )
+
+    def clean_file(self):
+        f = self.cleaned_data["file"]
+        if f.size > self.MAX_SIZE:
+            raise forms.ValidationError(_("The file is too large (max 5 MB)."))
+        if not f.name.lower().endswith((".pdf", ".txt", ".csv")):
+            raise forms.ValidationError(_("Upload a PDF statement (or a .txt/.csv file)."))
+        return f

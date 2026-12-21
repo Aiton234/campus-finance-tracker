@@ -315,3 +315,169 @@ msgid_plural "%(n)s transactions"
 msgstr[0] "%(n)s операция"
 msgstr[1] "%(n)s операции"
 msgstr[2] "%(n)s операций"
+
+msgid "Check the operations"
+msgstr "Проверьте операции"
+
+msgid "Choose a PDF file"
+msgstr "Выберите PDF-файл"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid ""
+"Could not read this file. Download the statement from Kaspi as PDF and try "
+"again."
+msgstr ""
+"Не удалось прочитать файл. Скачайте выписку в Kaspi в формате PDF и "
+"попробуйте снова."
+
+msgid "Download CSV"
+msgstr "Скачать CSV"
+
+msgid ""
+"Every fiscal receipt in Kazakhstan has a QR code at the bottom. It contains "
+"the total and the date: we fill them in for you."
+msgstr ""
+"На каждом фискальном чеке в Казахстане внизу есть QR-код. В нём сумма и дата"
+" покупки — мы заполним их за вас."
+
+msgid "How to get the statement in Kaspi.kz"
+msgstr "Как получить выписку в Kaspi.kz"
+
+msgid "Import"
+msgstr "Импорт"
+
+msgid "Import a bank statement"
+msgstr "Импорт банковской выписки"
+
+msgid "Import selected"
+msgstr "Импортировать выбранные"
+
+msgid "Import statement"
+msgstr "Импорт выписки"
+
+#, python-format
+msgid "Imported %(n)s operations."
+msgstr "Импортировано операций: %(n)s."
+
+msgid ""
+"No QR code found in this photo. Try a sharper photo, closer to the code."
+msgstr "На фото не найден QR-код. Сфотографируйте чётче и ближе к коду."
+
+msgid "No category"
+msgstr "Без категории"
+
+msgid "No operations found in this file. Is it a Kaspi Gold statement?"
+msgstr "В файле не найдено операций. Это точно выписка Kaspi Gold?"
+
+msgid "Open Kaspi.kz → Kaspi Gold → your card."
+msgstr "Откройте Kaspi.kz → Kaspi Gold → вашу карту."
+
+msgid "Operation"
+msgstr "Операция"
+
+msgid "Or paste the link from the QR code"
+msgstr "Или вставьте ссылку из QR-кода"
+
+msgid "PDF up to 5 MB"
+msgstr "PDF до 5 МБ"
+
+msgid "QR code"
+msgstr "QR-код"
+
+msgid "Quick actions"
+msgstr "Быстрые действия"
+
+msgid "Read statement"
+msgstr "Прочитать выписку"
+
+msgid "Receipt"
+msgstr "Чек"
+
+msgid "Receipt read. Choose a category and press Save."
+msgstr "Чек распознан. Выберите категорию и нажмите «Сохранить»."
+
+msgid "Save the file and upload it here."
+msgstr "Сохраните файл и загрузите его сюда."
+
+msgid "Scan"
+msgstr "Сканер"
+
+msgid "Scan a receipt"
+msgstr "Сканировать чек"
+
+msgid "Scan a receipt QR code"
+msgstr "Сканирование QR-кода чека"
+
+msgid "Scan receipt"
+msgstr "Сканировать чек"
+
+msgid "Statement file"
+msgstr "Файл выписки"
+
+msgid "Tap “Statement” (Выписка), choose the period and the PDF format."
+msgstr "Нажмите «Выписка», выберите период и формат PDF."
+
+msgid "The camera is not available. Upload a photo of the receipt instead."
+msgstr "Камера недоступна. Загрузите фото чека."
+
+msgid ""
+"The file is read once and not stored. Only the operations you confirm are "
+"saved."
+msgstr ""
+"Файл читается один раз и не хранится. Сохраняются только операции, которые "
+"вы подтвердите."
+
+msgid "The file is too large (max 5 MB)."
+msgstr "Файл слишком большой (максимум 5 МБ)."
+
+msgid ""
+"This QR code is not a fiscal receipt. Scan the QR code printed at the bottom"
+" of a store receipt."
+msgstr ""
+"Этот QR-код не похож на фискальный чек. Отсканируйте QR-код внизу чека из "
+"магазина."
+
+msgid ""
+"Untick what you do not want to import and fix categories if needed. Your "
+"corrections are remembered for the next import."
+msgstr ""
+"Снимите галочки с того, что не нужно, и поправьте категории. Ваши "
+"исправления запомнятся для следующего импорта."
+
+msgid "Upload a PDF statement (or a .txt/.csv file)."
+msgstr "Загрузите выписку в PDF (или файл .txt/.csv)."
+
+msgid "Upload photo"
+msgstr "Загрузить фото"
+
+msgid ""
+"Upload your Kaspi Gold statement. We read every operation, guess the "
+"category and show you the list before anything is saved."
+msgstr ""
+"Загрузите выписку Kaspi Gold. Мы прочитаем все операции, подберём категории "
+"и покажем список, прежде чем что-то сохранить."
+
+msgid "Use camera"
+msgstr "Включить камеру"
+
+msgid ""
+"Your personal finance assistant: see how much you can still spend this "
+"month."
+msgstr "Ваш финансовый помощник: сколько ещё можно потратить в этом месяце."
+
+msgid "already added"
+msgstr "уже добавлено"
+
+msgid "categorised automatically"
+msgstr "с категорией автоматически"
+
+msgid "expense or income"
+msgstr "расход или доход"
+
+msgid "for Excel"
+msgstr "для Excel"
+
+msgid "found"
+msgstr "найдено"

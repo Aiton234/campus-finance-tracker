@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n money %}
+{% block title %}{% trans "Check the operations" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="wide-page">
+  <section class="hero-block row-hero">
+    <div>
+      <h1>{% trans "Check the operations" %}</h1>
+      <p class="muted">{% trans "Untick what you do not want to import and fix categories if needed. Your corrections are remembered for the next import." %}</p>
+    </div>
+    <div class="chips">
+      <span class="chip-stat"><b>{{ stats.total }}</b> {% trans "found" %}</span>
+      <span class="chip-stat ok"><b>{{ stats.auto }}</b> {% trans "categorised automatically" %}</span>
+      {% if stats.duplicates %}<span class="chip-stat warn"><b>{{ stats.duplicates }}</b> {% trans "already added" %}</span>{% endif %}
+    </div>
+  </section>
+
+  <form method="post" class="card review">{% csrf_token %}
+    <div class="table-wrap">
+      <table class="review-table">
+        <thead><tr><th></th><th>{% trans "Date" %}</th><th>{% trans "Operation" %}</th><th class="r">{% trans "Amount" %}</th><th>{% trans "Category" %}</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr class="{% if r.duplicate %}dup{% endif %}">
+            <td><input type="checkbox" name="use_{{ r.i }}" {% if not r.duplicate %}checked{% endif %} aria-label="{% trans 'Import' %}"></td>
+            <td class="nowrap">{{ r.date|slice:"8:10" }}.{{ r.date|slice:"5:7" }}.{{ r.date|slice:"0:4" }}</td>
+            <td class="desc">{{ r.description }}{% if r.duplicate %} <span class="tag warn">{% trans "already added" %}</span>{% endif %}</td>
+            <td class="r nowrap amt {{ r.kind }}">{% if r.kind == 'expense' %}−{% else %}+{% endif %}{% money r.amount_dec %}</td>
+            <td>
+              {% if r.kind == 'expense' %}
+                <select name="cat_{{ r.i }}" class="{% if r.category %}auto{% endif %}">
+                  <option value="">{% trans "No category" %}</option>
+                  {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk == r.suggested %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                </select>
+              {% else %}<span class="tag ok">{% trans "Income" %}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="review-actions">
+      <button class="btn primary">{% trans "Import selected" %}<span class="btn-arrow"><svg class="ic"><use href="#i-check"/></svg></span></button>
+      <button class="btn ghost" formaction="{% url 'import_cancel' %}" formnovalidate>{% trans "Cancel" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

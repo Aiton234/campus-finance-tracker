@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% trans "Scan a receipt" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <section class="hero-block">
+    <span class="hero-ic t-teal"><svg class="ic"><use href="#i-qr"/></svg></span>
+    <h1>{% trans "Scan a receipt QR code" %}</h1>
+    <p class="muted">{% trans "Every fiscal receipt in Kazakhstan has a QR code at the bottom. It contains the total and the date: we fill them in for you." %}</p>
+  </section>
+
+  {% if error %}<p class="alert danger" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{{ error }}</p>{% endif %}
+
+  <section class="card scanner" id="scanner" data-not-found="{% trans 'No QR code found in this photo. Try a sharper photo, closer to the code.' %}" data-no-camera="{% trans 'The camera is not available. Upload a photo of the receipt instead.' %}">
+    <div class="video-box" hidden><video id="qr-video" playsinline muted></video><span class="frame"></span></div>
+    <p class="scan-status muted" aria-live="polite"></p>
+    <div class="scan-buttons">
+      <button type="button" class="btn primary" id="start-camera"><svg class="ic"><use href="#i-camera"/></svg>{% trans "Use camera" %}</button>
+      <label class="btn ghost file-btn"><svg class="ic"><use href="#i-image"/></svg>{% trans "Upload photo" %}
+        <input type="file" id="qr-file" accept="image/*" capture="environment">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <form method="post" id="qr-form" class="stack">{% csrf_token %}
+      <div class="field">
+        <label for="qr-text">{% trans "Or paste the link from the QR code" %}</label>
+        <input id="qr-text" name="qr" placeholder="http://consumer.oofd.kz?i=...&f=...&s=1500.00&t=20261218T123000" autocomplete="off">
+      </div>
+      <button class="btn soft">{% trans "Continue" %}</button>
+    </form>
+  </section>
+</div>
+<script src="{% static 'vendor/jsQR.js' %}"></script>
+<script src="{% static 'js/scan.js' %}"></script>
+{% endblock %}

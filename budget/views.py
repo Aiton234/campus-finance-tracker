@@ -1,5 +1,6 @@
 import csv
 import datetime as dt
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -7,11 +8,13 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import CategoryForm, CategoryLimitForm, LimitForm, RegisterForm, TransactionForm
-from .models import Category, CategoryLimit, Currency, Transaction
+from .forms import CategoryForm, CategoryLimitForm, LimitForm, RegisterForm, StatementUploadForm, TransactionForm
+from .importers import Categorizer, merchant_key, parse_receipt_qr, parse_statement_text, pdf_to_text
+from .models import Category, CategoryLimit, Currency, Kind, MerchantRule, Transaction
 from .services import (
     create_default_categories,
     current_usd_rate,
@@ -20,6 +23,7 @@ from .services import (
     month_summary,
     next_month,
     prev_month,
+    to_kzt,
 )
 
 PAGE_SIZE = 50  # transactions shown before "Show all"; keeps the dashboard fast with thousands of rows
@@ -95,9 +99,17 @@ def _render_dashboard(request, month, **kwargs):
     return render(request, template, ctx)
 
 
+def _prefill_form(request):
+    """Pre-fill the add form from a scanned receipt (?amount=...&date=...&note=...). Values are only
+    used as initial data, so they are validated again when the user presses Save."""
+    keys = ("amount", "date", "note", "kind")
+    initial = {k: request.GET[k][:200] for k in keys if request.GET.get(k)}
+    return TransactionForm(user=request.user, initial=initial) if initial else None
+
+
 @login_required
 def dashboard(request):
-    return _render_dashboard(request, _parse_month(request.GET.get("month")))
+    return _render_dashboard(request, _parse_month(request.GET.get("month")), form=_prefill_form(request))
 
 
 @login_required
@@ -201,6 +213,154 @@ def delete_category(request, pk):
     obj.delete()  # transactions keep their amounts and become "uncategorised"
     messages.success(request, _("Category deleted."))
     return redirect("categories")
+
+
+# --- Bank statement import -----------------------------------------------------
+
+SESSION_KEY = "statement_import"
+
+
+def _is_duplicate(user, row) -> bool:
+    return Transaction.objects.filter(
+        user=user, date=row.date, kind=row.kind, amount_kzt=row.amount, currency=Currency.KZT, note=row.description[:200]
+    ).exists()
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def import_statement(request):
+    form = StatementUploadForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        upload = form.cleaned_data["file"]
+        data = upload.read()
+        try:
+            if upload.name.lower().endswith(".pdf"):
+                text = pdf_to_text(data)
+            else:
+                text = data.decode("utf-8-sig", errors="strict") if _is_utf8(data) else data.decode("cp1251")
+        except ValueError:
+            form.add_error("file", _("Could not read this file. Download the statement from Kaspi as PDF and try again."))
+        else:
+            rows = parse_statement_text(text)
+            if not rows:
+                form.add_error("file", _("No operations found in this file. Is it a Kaspi Gold statement?"))
+            else:
+                categorizer = Categorizer(request.user)
+                preview = []
+                for row in rows:
+                    suggested = categorizer.suggest(row)
+                    preview.append(
+                        {
+                            "date": row.date.isoformat(),
+                            "kind": row.kind,
+                            "amount": str(row.amount),
+                            "description": row.description[:200],
+                            "suggested": suggested.pk if suggested else None,
+                            "duplicate": _is_duplicate(request.user, row),
+                        }
+                    )
+                request.session[SESSION_KEY] = preview
+                return redirect("import_review")
+    return render(request, "budget/import.html", {"form": form})
+
+
+def _is_utf8(data: bytes) -> bool:
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def import_review(request):
+    preview = request.session.get(SESSION_KEY)
+    if not preview:
+        return redirect("import_statement")
+    categories = {c.pk: c for c in Category.objects.filter(user=request.user)}
+    if request.method == "POST":
+        rate = current_usd_rate()
+        created, months = 0, []
+        for i, row in enumerate(preview):
+            if request.POST.get(f"use_{i}") != "on":
+                continue
+            category = None
+            if row["kind"] == Kind.EXPENSE:
+                try:
+                    category = categories.get(int(request.POST.get(f"cat_{i}", "")))
+                except ValueError:
+                    category = None
+                key = merchant_key(row["description"])
+                if category and key and category.pk != row["suggested"]:  # learn from the user's correction
+                    MerchantRule.objects.update_or_create(user=request.user, keyword=key, defaults={"category": category})
+            amount = Transaction._meta.get_field("amount").to_python(row["amount"])
+            Transaction.objects.create(
+                user=request.user,
+                kind=row["kind"],
+                amount=amount,
+                currency=Currency.KZT,
+                usd_rate=rate,
+                amount_kzt=to_kzt(amount, Currency.KZT, rate),
+                date=dt.date.fromisoformat(row["date"]),
+                category=category,
+                note=row["description"],
+            )
+            created += 1
+            months.append(row["date"][:7])
+        del request.session[SESSION_KEY]
+        messages.success(request, _("Imported %(n)s operations.") % {"n": created})
+        month = max(months) if months else ""
+        return redirect(f"{reverse('dashboard')}?month={month}" if month else "dashboard")
+    rows = [
+        {**row, "i": i, "category": categories.get(row["suggested"]), "amount_dec": row["amount"]}
+        for i, row in enumerate(preview)
+    ]
+    stats = {
+        "total": len(rows),
+        "auto": sum(1 for r in rows if r["category"]),
+        "duplicates": sum(1 for r in rows if r["duplicate"]),
+    }
+    return render(
+        request,
+        "budget/import_review.html",
+        {"rows": rows, "categories": categories.values(), "stats": stats, "display_currency": "KZT"},
+    )
+
+
+@login_required
+@require_POST
+def import_cancel(request):
+    request.session.pop(SESSION_KEY, None)
+    return redirect("dashboard")
+
+
+# --- Receipt QR scan -------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def scan_receipt(request):
+    error = None
+    if request.method == "POST":
+        try:
+            receipt = parse_receipt_qr(request.POST.get("qr", ""))
+        except ValueError:
+            error = _("This QR code is not a fiscal receipt. Scan the QR code printed at the bottom of a store receipt.")
+        else:
+            note = _("Receipt") + (f" ({receipt.source})" if receipt.source else "")
+            params = urlencode(
+                {
+                    "month": receipt.date.strftime("%Y-%m"),
+                    "amount": str(receipt.amount),
+                    "date": receipt.date.isoformat(),
+                    "note": note,
+                    "kind": Kind.INCOME if receipt.is_refund else Kind.EXPENSE,
+                }
+            )
+            messages.success(request, _("Receipt read. Choose a category and press Save."))
+            return redirect(f"{reverse('dashboard')}?{params}#txform")
+    return render(request, "budget/scan.html", {"error": error})
 
 
 def _csv_safe(value: str) -> str:

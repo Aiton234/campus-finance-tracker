@@ -21,6 +21,9 @@
     <nav class="mainnav" aria-label="{% trans 'Main' %}">
       {% url 'dashboard' as dash_url %}{% url 'categories' as cat_url %}
       <a href="{{ dash_url }}" {% if request.path == dash_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-home"/></svg><span>{% trans "Overview" %}</span></a>
+      {% url 'scan_receipt' as scan_url %}{% url 'import_statement' as import_url %}
+      <a href="{{ scan_url }}" {% if request.path == scan_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-qr"/></svg><span>{% trans "Scan" %}</span></a>
+      <a href="{{ import_url }}" {% if request.path|slice:":8" == "/import/" %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-upload"/></svg><span>{% trans "Import" %}</span></a>
       <a href="{{ cat_url }}" {% if request.path == cat_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-tag"/></svg><span>{% trans "Categories" %}</span></a>
     </nav>
     <div class="top-right">

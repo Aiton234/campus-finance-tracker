@@ -1,22 +1,29 @@
 {% load i18n money %}
 <div id="dashboard" class="dash">
-  {# ---------- toolbar: month navigation, currency, export ---------- #}
-  <div class="toolbar">
-    <div class="monthnav">
-      <a class="iconbtn" href="?month={{ prev_key }}" hx-get="?month={{ prev_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Previous month' %}"><svg class="ic"><use href="#i-left"/></svg></a>
-      <h1>{{ month|date:"F Y" }}</h1>
-      <a class="iconbtn" href="?month={{ next_key }}" hx-get="?month={{ next_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Next month' %}"><svg class="ic"><use href="#i-right"/></svg></a>
-      {% if not is_current_month %}<a class="btn ghost sm" href="?" hx-get="?" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">{% trans "Today" %}</a>{% endif %}
-    </div>
-    <div class="tools">
-      <div class="seg" role="group" aria-label="{% trans 'Display currency' %}">
+  {# ---------- hero: month, currency, quick actions ---------- #}
+  <section class="hero-block dash-hero">
+    <div class="hero-top">
+      <div class="monthnav">
+        <a class="iconbtn" href="?month={{ prev_key }}" hx-get="?month={{ prev_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Previous month' %}"><svg class="ic"><use href="#i-left"/></svg></a>
+        <h1>{{ month|date:"F Y" }}</h1>
+        <a class="iconbtn" href="?month={{ next_key }}" hx-get="?month={{ next_key }}" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true" aria-label="{% trans 'Next month' %}"><svg class="ic"><use href="#i-right"/></svg></a>
+        {% if not is_current_month %}<a class="btn ghost sm" href="?" hx-get="?" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">{% trans "Today" %}</a>{% endif %}
+      </div>
+      <div class="seg pills" role="group" aria-label="{% trans 'Display currency' %}">
         <a class="{% if display_currency == 'KZT' %}on{% endif %}" href="?month={{ month_key }}&cur=KZT" hx-get="?month={{ month_key }}&cur=KZT" hx-target="#dashboard" hx-swap="outerHTML">₸ KZT</a>
         <a class="{% if display_currency == 'USD' %}on{% endif %}" href="?month={{ month_key }}&cur=USD" hx-get="?month={{ month_key }}&cur=USD" hx-target="#dashboard" hx-swap="outerHTML">$ USD</a>
       </div>
-      <a class="btn ghost" href="{% url 'export_csv' %}?month={{ month_key }}"><svg class="ic"><use href="#i-down"/></svg>CSV</a>
     </div>
-  </div>
-  <p class="rate muted">{% blocktrans with rate=usd_rate|floatformat:2 %}Rate: 1 USD = {{ rate }} ₸{% endblocktrans %}</p>
+    <p class="hero-lead">{% trans "Your personal finance assistant: see how much you can still spend this month." %}</p>
+    <p class="rate muted">{% blocktrans with rate=usd_rate|floatformat:2 %}Rate: 1 USD = {{ rate }} ₸{% endblocktrans %}</p>
+  </section>
+
+  <nav class="tiles" aria-label="{% trans 'Quick actions' %}">
+    <a class="tile t-blue" href="#txform"><span class="tile-ic"><svg class="ic"><use href="#i-plus"/></svg></span><b>{% trans "Add" %}</b><small>{% trans "expense or income" %}</small></a>
+    <a class="tile t-teal" href="{% url 'scan_receipt' %}"><span class="tile-ic"><svg class="ic"><use href="#i-qr"/></svg></span><b>{% trans "Scan receipt" %}</b><small>{% trans "QR code" %}</small></a>
+    <a class="tile t-purple" href="{% url 'import_statement' %}"><span class="tile-ic"><svg class="ic"><use href="#i-upload"/></svg></span><b>{% trans "Import statement" %}</b><small>Kaspi PDF</small></a>
+    <a class="tile t-pink" href="{% url 'export_csv' %}?month={{ month_key }}" download><span class="tile-ic"><svg class="ic"><use href="#i-down"/></svg></span><b>{% trans "Download CSV" %}</b><small>{% trans "for Excel" %}</small></a>
+  </nav>
 
   {% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {{ m.tags }}"><svg class="ic"><use href="#i-check"/></svg>{{ m }}</div>{% endfor %}</div>{% endif %}
 

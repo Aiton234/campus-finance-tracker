@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Import statement" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <section class="hero-block">
+    <span class="hero-ic t-purple"><svg class="ic"><use href="#i-upload"/></svg></span>
+    <h1>{% trans "Import a bank statement" %}</h1>
+    <p class="muted">{% trans "Upload your Kaspi Gold statement. We read every operation, guess the category and show you the list before anything is saved." %}</p>
+  </section>
+
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+      <label class="dropzone" for="{{ form.file.id_for_label }}">
+        <svg class="ic big"><use href="#i-file"/></svg>
+        <b>{% trans "Choose a PDF file" %}</b>
+        <span class="muted">{% trans "PDF up to 5 MB" %}</span>
+        {{ form.file }}
+      </label>
+      {{ form.file.errors }}
+      <button class="btn primary block">{% trans "Read statement" %}<span class="btn-arrow"><svg class="ic"><use href="#i-right"/></svg></span></button>
+    </form>
+  </section>
+
+  <section class="card howto">
+    <h2>{% trans "How to get the statement in Kaspi.kz" %}</h2>
+    <ol>
+      <li>{% trans "Open Kaspi.kz → Kaspi Gold → your card." %}</li>
+      <li>{% trans "Tap “Statement” (Выписка), choose the period and the PDF format." %}</li>
+      <li>{% trans "Save the file and upload it here." %}</li>
+    </ol>
+    <p class="muted small">{% trans "The file is read once and not stored. Only the operations you confirm are saved." %}</p>
+  </section>
+</div>
+{% endblock %}

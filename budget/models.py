@@ -74,6 +74,21 @@ class CategoryLimit(models.Model):
         constraints = [models.UniqueConstraint(fields=["category", "month"], name="uniq_category_limit_per_month")]
 
 
+class MerchantRule(models.Model):
+    """Remembers which category the user chose for a merchant during a statement import,
+    so the next import categorises it automatically."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="merchant_rules")
+    keyword = models.CharField(max_length=60)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="rules")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "keyword"], name="uniq_rule_per_user")]
+
+    def __str__(self):
+        return f"{self.keyword} -> {self.category}"
+
+
 class ExchangeRate(models.Model):
     date = models.DateField(unique=True)
     usd_kzt = models.DecimalField(max_digits=10, decimal_places=4)
