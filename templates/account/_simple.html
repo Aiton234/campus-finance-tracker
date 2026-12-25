@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block main_class %}bare{% endblock %}
+{% block content %}
+<div class="auth-form simple">
+  <div class="auth-lang">{% include "_lang.html" %}</div>
+  <a class="brand" href="{% url 'login' %}"><img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34"><span>StudyBudget</span></a>
+  <section class="card auth-card">{% block card %}{% endblock %}
+    <p class="switch"><a href="{% url 'login' %}">{% trans "Back to login" %}</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -481,3 +481,170 @@ msgstr "для Excel"
 
 msgid "found"
 msgstr "найдено"
+
+msgid "can be spent today, the last day of the month"
+msgstr "можно потратить сегодня, в последний день месяца"
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "E-mail"
+msgstr "Эл. почта"
+
+msgid "E-mail (optional)"
+msgstr "Эл. почта (необязательно)"
+
+msgid "Used only to restore access if you forget your password."
+msgstr "Нужна только для восстановления доступа, если вы забудете пароль."
+
+msgid "E-mail saved."
+msgstr "Почта сохранена."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Change password"
+msgstr "Сменить пароль"
+
+msgid "Current password"
+msgstr "Текущий пароль"
+
+msgid "Wrong password."
+msgstr "Неверный пароль."
+
+msgid "Password changed."
+msgstr "Пароль изменён."
+
+msgid "Password changed. You can log in now."
+msgstr "Пароль изменён. Теперь можно войти."
+
+msgid "A link for a new password will be sent to this address."
+msgstr "На этот адрес придёт ссылка, если понадобится новый пароль."
+
+msgid ""
+"Add your e-mail, otherwise you will not be able to restore access if you "
+"forget your password."
+msgstr ""
+"Укажите почту, иначе вы не сможете восстановить доступ, если забудете "
+"пароль."
+
+msgid "Delete my data"
+msgstr "Удалить мои данные"
+
+msgid "Delete account"
+msgstr "Удалить аккаунт"
+
+msgid "This cannot be undone."
+msgstr "Отменить это нельзя."
+
+msgid "Download everything as CSV first"
+msgstr "Сначала скачать всё в CSV"
+
+msgid "Delete all your transactions and limits? This cannot be undone."
+msgstr "Удалить все операции и лимиты? Отменить это нельзя."
+
+msgid "Your account and everything in it will be deleted."
+msgstr "Аккаунт и всё, что в нём есть, будет удалено."
+
+msgid "Delete your account with all data? This cannot be undone."
+msgstr "Удалить аккаунт со всеми данными? Отменить это нельзя."
+
+msgid "Your data has been deleted."
+msgstr "Ваши данные удалены."
+
+msgid "Your account has been deleted."
+msgstr "Ваш аккаунт удалён."
+
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
+msgid "Back to login"
+msgstr "Вернуться ко входу"
+
+msgid ""
+"Enter the e-mail from your account and we will send you a link to set a new "
+"password."
+msgstr ""
+"Введите почту, указанную в аккаунте, и мы пришлём ссылку для нового пароля."
+
+msgid "Send link"
+msgstr "Отправить ссылку"
+
+msgid "Check your e-mail"
+msgstr "Проверьте почту"
+
+msgid ""
+"If an account with this address exists, a letter with a link is on its way. "
+"The link works for one hour."
+msgstr ""
+"Если аккаунт с такой почтой есть, на неё придёт письмо со ссылкой. Ссылка "
+"действует один час."
+
+msgid "No letter? Look in the spam folder and check the address."
+msgstr "Письма нет? Загляните в папку «Спам» и проверьте адрес."
+
+msgid "New password"
+msgstr "Новый пароль"
+
+msgid "The link does not work"
+msgstr "Ссылка не работает"
+
+msgid "It is older than one hour or has already been used."
+msgstr "Прошло больше часа, или ею уже воспользовались."
+
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
+msgid "StudyBudget: set a new password"
+msgstr "StudyBudget: новый пароль"
+
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Здравствуйте, %(name)s!"
+
+msgid "To set a new password for StudyBudget, open this link within one hour:"
+msgstr ""
+"Чтобы задать новый пароль для StudyBudget, откройте эту ссылку в течение "
+"часа:"
+
+msgid ""
+"If you did not ask for this, ignore the letter: your password stays the "
+"same."
+msgstr ""
+"Если вы этого не запрашивали, не обращайте внимания на письмо: пароль "
+"останется прежним."
+
+#, python-format
+msgid "a day can be spent until the end of the month (%(n)s day with today)"
+msgid_plural ""
+"a day can be spent until the end of the month (%(n)s days with today)"
+msgstr[0] ""
+"в день можно тратить до конца месяца (%(n)s день вместе с сегодняшним)"
+msgstr[1] ""
+"в день можно тратить до конца месяца (%(n)s дня вместе с сегодняшним)"
+msgstr[2] ""
+"в день можно тратить до конца месяца (%(n)s дней вместе с сегодняшним)"
+
+#, python-format
+msgid "Too many attempts. Try again in %(n)s minute."
+msgid_plural "Too many attempts. Try again in %(n)s minutes."
+msgstr[0] "Слишком много попыток. Попробуйте через %(n)s минуту."
+msgstr[1] "Слишком много попыток. Попробуйте через %(n)s минуты."
+msgstr[2] "Слишком много попыток. Попробуйте через %(n)s минут."
+
+#, python-format
+msgid ""
+"%(n)s transaction, all limits and remembered shops will be deleted. Your "
+"account and categories will stay."
+msgid_plural ""
+"%(n)s transactions, all limits and remembered shops will be deleted. Your "
+"account and categories will stay."
+msgstr[0] ""
+"Будет удалено: %(n)s операция, все лимиты и запомненные магазины. Аккаунт и "
+"категории останутся."
+msgstr[1] ""
+"Будет удалено: %(n)s операции, все лимиты и запомненные магазины. Аккаунт и "
+"категории останутся."
+msgstr[2] ""
+"Будет удалено: %(n)s операций, все лимиты и запомненные магазины. Аккаунт и "
+"категории останутся."

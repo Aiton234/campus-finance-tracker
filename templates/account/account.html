@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Account" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <div class="toolbar"><div class="monthnav"><h1>{% trans "Account" %}</h1></div></div>
+  <p class="muted lead">{{ user.username }}</p>
+
+  <section class="card">
+    <div class="card-head"><h2>{% trans "E-mail" %}</h2></div>
+    <p class="empty-line">{% if user.email %}{% trans "A link for a new password will be sent to this address." %}{% else %}{% trans "Add your e-mail, otherwise you will not be able to restore access if you forget your password." %}{% endif %}</p>
+    <form method="post" action="{% url 'change_email' %}" class="stack">{% csrf_token %}
+      {% include "account/_fields.html" with form=email_form %}
+      <button class="btn primary">{% trans "Save" %}</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>{% trans "Password" %}</h2><a class="btn ghost sm" href="{% url 'password_change' %}">{% trans "Change password" %}</a></div>
+  </section>
+
+  <section class="card danger-zone">
+    <div class="card-head"><h2>{% trans "Delete my data" %}</h2></div>
+    <p class="empty-line">{% blocktrans count n=transaction_count %}{{ n }} transaction, all limits and remembered shops will be deleted. Your account and categories will stay.{% plural %}{{ n }} transactions, all limits and remembered shops will be deleted. Your account and categories will stay.{% endblocktrans %} {% trans "This cannot be undone." %} <a href="{% url 'export_csv' %}?month=all">{% trans "Download everything as CSV first" %}</a></p>
+    <form method="post" action="{% url 'delete_data' %}" class="stack" data-confirm="{% trans 'Delete all your transactions and limits? This cannot be undone.' %}">{% csrf_token %}
+      {% include "account/_fields.html" with form=data_form %}
+      <button class="btn danger">{% trans "Delete my data" %}</button>
+    </form>
+  </section>
+
+  <section class="card danger-zone">
+    <div class="card-head"><h2>{% trans "Delete account" %}</h2></div>
+    <p class="empty-line">{% trans "Your account and everything in it will be deleted." %} {% trans "This cannot be undone." %}</p>
+    <form method="post" action="{% url 'delete_account' %}" class="stack" data-confirm="{% trans 'Delete your account with all data? This cannot be undone.' %}">{% csrf_token %}
+      {% include "account/_fields.html" with form=account_form %}
+      <button class="btn danger">{% trans "Delete account" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

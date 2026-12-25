@@ -14,7 +14,11 @@
         <a class="{% if display_currency == 'USD' %}on{% endif %}" href="?month={{ month_key }}&cur=USD" hx-get="?month={{ month_key }}&cur=USD" hx-target="#dashboard" hx-swap="outerHTML">$ USD</a>
       </div>
     </div>
+    {% if daily %}
+    <p class="hero-daily"><b>{% money daily.amount %}</b> {% if daily.days == 1 %}{% trans "can be spent today, the last day of the month" %}{% else %}{% blocktrans count n=daily.days %}a day can be spent until the end of the month ({{ n }} day with today){% plural %}a day can be spent until the end of the month ({{ n }} days with today){% endblocktrans %}{% endif %}</p>
+    {% else %}
     <p class="hero-lead">{% trans "Your personal finance assistant: see how much you can still spend this month." %}</p>
+    {% endif %}
     <p class="rate muted">{% blocktrans with rate=usd_rate|floatformat:2 %}Rate: 1 USD = {{ rate }} ₸{% endblocktrans %}</p>
   </section>
 

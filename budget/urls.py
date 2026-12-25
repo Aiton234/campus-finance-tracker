@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import account, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -20,6 +20,16 @@ urlpatterns = [
     path("scan/", views.scan_receipt, name="scan_receipt"),
     path("export.csv", views.export_csv, name="export_csv"),
     path("register/", views.register, name="register"),
-    path("login/", auth_views.LoginView.as_view(), name="login"),
+    path("login/", account.Login.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("account/", account.account, name="account"),
+    path("account/email/", account.change_email, name="change_email"),
+    path("account/password/", account.PasswordChange.as_view(), name="password_change"),
+    path("account/delete-data/", account.delete_data, name="delete_data"),
+    path("account/delete/", account.delete_account, name="delete_account"),
+    path("password-reset/", account.PasswordReset.as_view(), name="password_reset"),
+    path("password-reset/sent/", account.PasswordResetDone.as_view(), name="password_reset_done"),
+    path(
+        "password-reset/<uidb64>/<token>/", account.PasswordResetConfirm.as_view(), name="password_reset_confirm"
+    ),
 ]

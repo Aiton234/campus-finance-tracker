@@ -89,6 +89,21 @@ class MerchantRule(models.Model):
         return f"{self.keyword} -> {self.category}"
 
 
+class Attempt(models.Model):
+    """A failed login or a password reset request, counted by throttle.py. Rows live 15 minutes."""
+
+    LOGIN = "login"
+    RESET = "reset"
+
+    scope = models.CharField(max_length=5, choices=[(LOGIN, "login"), (RESET, "reset")])
+    name_key = models.CharField(max_length=64)  # keyed hash of the username or e-mail, never the text itself
+    address = models.CharField(max_length=45, blank=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["scope", "address", "name_key"])]
+
+
 class ExchangeRate(models.Model):
     date = models.DateField(unique=True)
     usd_kzt = models.DecimalField(max_digits=10, decimal_places=4)

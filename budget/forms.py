@@ -1,11 +1,13 @@
 import datetime as dt
 
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
-from .models import Category, CategoryLimit, Kind, MonthlyLimit, Transaction
+from . import throttle
+from .models import Attempt, Category, CategoryLimit, Kind, MonthlyLimit, Transaction
 from .services import current_usd_rate, first_of_month, to_kzt
 
 
@@ -129,9 +131,78 @@ class CategoryForm(forms.ModelForm):
 
 
 class RegisterForm(UserCreationForm):
+    email = forms.EmailField(
+        label=_("E-mail (optional)"),
+        required=False,
+        help_text=_("Used only to restore access if you forget your password."),
+    )
+
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ["username"]
+        fields = ["username", "email"]
+
+
+def _too_many(minutes: int) -> forms.ValidationError:
+    return forms.ValidationError(
+        ngettext(
+            "Too many attempts. Try again in %(n)s minute.", "Too many attempts. Try again in %(n)s minutes.", minutes
+        )
+        % {"n": minutes},
+        code="throttled",
+    )
+
+
+class LoginForm(AuthenticationForm):
+    """Tells a blocked visitor how long to wait. The block itself is in ThrottledBackend."""
+
+    def clean(self):
+        name = self.cleaned_data.get("username")
+        if name and (minutes := throttle.minutes_left(Attempt.LOGIN, name, self.request)):
+            raise _too_many(minutes)
+        return super().clean()
+
+
+class ResetRequestForm(PasswordResetForm):
+    """Limits reset letters, so nobody can flood a mailbox through this form."""
+
+    def __init__(self, *args, request, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.request = request
+
+    def clean(self):
+        data = super().clean()
+        if email := data.get("email"):
+            if minutes := throttle.minutes_left(Attempt.RESET, email, self.request):
+                raise _too_many(minutes)
+            throttle.record(Attempt.RESET, email, self.request)
+        return data
+
+
+class ConfirmPasswordForm(forms.Form):
+    """Asks for the current password before a dangerous action."""
+
+    password = forms.CharField(
+        label=_("Current password"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError(_("Wrong password."))
+        return password
+
+
+class EmailForm(ConfirmPasswordForm):
+    """The address can be used to reset the password, so changing it needs the password too."""
+
+    email = forms.EmailField(label=_("E-mail"), required=False)
+    field_order = ["email", "password"]
 
 
 class StatementUploadForm(forms.Form):

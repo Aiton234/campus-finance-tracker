@@ -2,7 +2,7 @@
 
 import datetime as dt
 import urllib.request
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 from defusedxml import ElementTree  # safe against XML bombs / external entities
 from django.conf import settings
@@ -92,6 +92,17 @@ def limit_status(spent: Decimal, limit: Decimal | None) -> dict:
         "remaining": limit - spent,
         "over": max(spent - limit, Decimal("0")),
     }
+
+
+def daily_allowance(remaining: Decimal | None, month: dt.date, today: dt.date) -> dict | None:
+    """How much can be spent per day until the end of the month, today included.
+
+    None when it makes no sense: no limit, nothing left, or not the current month. Rounded
+    down to whole tenge, so that following it does not lead over the limit."""
+    if remaining is None or remaining <= 0 or first_of_month(month) != first_of_month(today):
+        return None
+    days = (next_month(today) - today).days
+    return {"days": days, "amount": (remaining / days).quantize(Decimal("1"), rounding=ROUND_DOWN)}
 
 
 def month_summary(user, month: dt.date) -> dict:

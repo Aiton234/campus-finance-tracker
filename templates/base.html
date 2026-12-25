@@ -28,7 +28,7 @@
     </nav>
     <div class="top-right">
       {% include "_lang.html" %}
-      <span class="userchip" title="{{ user.username }}"><span class="avatar">{{ user.username|first|upper }}</span><span class="uname">{{ user.username }}</span></span>
+      <a class="userchip" href="{% url 'account' %}" title="{% trans 'Account' %}" aria-label="{% trans 'Account' %}: {{ user.username }}"><span class="avatar">{{ user.username|first|upper }}</span><span class="uname">{{ user.username }}</span></a>
       <form action="{% url 'logout' %}" method="post">{% csrf_token %}
         <button class="iconbtn" title="{% trans 'Log out' %}" aria-label="{% trans 'Log out' %}"><svg class="ic"><use href="#i-logout"/></svg></button>
       </form>

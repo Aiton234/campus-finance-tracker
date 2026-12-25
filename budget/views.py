@@ -18,6 +18,7 @@ from .models import Category, CategoryLimit, Currency, Kind, MerchantRule, Trans
 from .services import (
     create_default_categories,
     current_usd_rate,
+    daily_allowance,
     first_of_month,
     from_kzt,
     month_summary,
@@ -81,6 +82,7 @@ def _context(request, month, form=None, limit_form=None, cat_limit_form=None, ed
         "next_key": next_month(month).strftime("%Y-%m"),
         "is_current_month": month == first_of_month(dt.date.today()),
         "summary": summary,
+        "daily": daily_allowance(summary["remaining"], month, dt.date.today()),
         "transactions": transactions,
         "hidden_count": 0 if show_all else max(summary["count"] - PAGE_SIZE, 0),
         "chart": chart,
@@ -371,12 +373,19 @@ def _csv_safe(value: str) -> str:
 @login_required
 @require_http_methods(["GET"])
 def export_csv(request):
-    month = _parse_month(request.GET.get("month"))
+    """One month, or everything with ?month=all."""
+    rows = Transaction.objects.filter(user=request.user).select_related("category")
+    if request.GET.get("month") == "all":
+        name = "all"
+    else:
+        month = _parse_month(request.GET.get("month"))
+        name = f"{month:%Y-%m}"
+        rows = rows.filter(date__gte=month, date__lt=next_month(month))
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="studybudget-{month:%Y-%m}.csv"'
+    response["Content-Disposition"] = f'attachment; filename="studybudget-{name}.csv"'
+    response.write("\ufeff")  # without this mark Excel shows Cyrillic text as garbage
     writer = csv.writer(response)
     writer.writerow(["date", "type", "category", "amount", "currency", "amount_kzt", "note"])
-    rows = Transaction.objects.filter(user=request.user, date__gte=month, date__lt=next_month(month)).select_related("category")
     for t in rows:
         writer.writerow(
             [

@@ -14,6 +14,10 @@ Course project: Capstone Project CP 2026, Astana IT University (individual proje
 - F5 Dashboard: income, expenses, balance, money left to spend, doughnut chart by category, transactions grouped by day.
 - F6 Warnings at exactly 75%, 90% and 100% of a limit (monthly and per category), plus the amount over the limit.
 - F7 CSV export of the month ("Download CSV" tile; opens in Excel).
+- "How much can I spend per day": the rest of the monthly limit divided by the days left, today included.
+- Account page: e-mail, password change, deleting all money data or the whole account (both ask for the password).
+  `export.csv?month=all` downloads everything first.
+- Password reset by e-mail link (works once, for one hour). The e-mail is optional at registration.
 - Bank statement import: upload a Kaspi Gold PDF statement; every operation is read, a category is suggested
   (keywords such as Magnum → Food, Yandex Go → Transport, plus rules learned from the user's own corrections),
   duplicates are detected, and nothing is saved until the user confirms the list. The file is not stored.
@@ -43,7 +47,7 @@ Open http://127.0.0.1:8000/ and create an account. Language: EN/RU buttons in th
 
 ## Tests and checks
 ```powershell
-pytest budget --cov=budget      # 88 tests
+pytest budget --cov=budget      # 121 tests
 ruff check .
 bandit -q -r budget config -c pyproject.toml
 pip-audit -r requirements.txt
@@ -56,6 +60,26 @@ add `-x "*\tests\*"` locally. CI on Linux is not affected.
 After editing `locale/ru/LC_MESSAGES/django.po`, rebuild the `.mo` file with `python scripts/compile_messages.py`
 (no GNU gettext needed). Note: in `{% trans %}` strings a literal `%` must be written as `%%` in the `.po` msgid.
 
+## Performance
+```powershell
+python manage.py benchmark_dashboard                                  # 5,000 transactions, 100 requests
+python manage.py benchmark_dashboard --log docs/performance-log.csv   # also save every measured time
+```
+Charter target: p95 under 500 ms with 5,000 transactions on the development machine. The command uses a temporary
+user and rolls everything back; it exits with code 1 if the target is missed.
+
+| Date | System | Rows | Requests | Median | p95 | Slowest |
+|------|--------|------|----------|--------|-----|---------|
+| 2026-12-25 | Windows 11, Python 3.14.7, SQLite, DEBUG on | 5,000 | 100 | 46.1 ms | 52.0 ms | 65.0 ms |
+
+All times are in `docs/performance-log.csv`. They cover the whole Django application but not the network, and were
+measured on SQLite, not on PostgreSQL.
+
+## E-mail for password reset
+On a development server (`DJANGO_DEBUG=1`) the letter with the link is printed in the server window.
+To send real letters set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`
+(see `.env.example`).
+
 ## Docker with PostgreSQL
 Create `.env` with `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` (long random values), then `docker compose up --build`.
 For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: "0"` from `docker-compose.yml`.
@@ -63,6 +87,8 @@ For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: 
 ## Project layout
 - `budget/models.py` – data model (Category, Transaction, MonthlyLimit, CategoryLimit, ExchangeRate)
 - `budget/services.py` – money conversion, monthly summary, limit status, NBRK rate parsing
+- `budget/throttle.py` – limit of failed logins and reset letters
+- `budget/account.py` – account page, password change and reset, deleting data
 - `budget/importers.py` – statement parsing (pypdf), automatic categories, receipt QR parsing
 - `budget/views.py`, `forms.py`, `templates/` – web layer (HTMX returns the `_dashboard.html` fragment)
 - `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files)
@@ -73,9 +99,12 @@ For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: 
 Passwords hashed by Django (min. length 10), CSRF protection on all POSTs, per-user data isolation (tested),
 Content-Security-Policy without inline scripts, XML feed parsed with `defusedxml`, CSV export protected against
 formula injection, no secrets in the repository.
+Password guessing is limited (site and admin login): 5 failures for one name from one address, or 30 from one address,
+within 15 minutes. Behind a reverse proxy set `DJANGO_TRUST_PROXY=1`, otherwise all visitors count as one address.
 
 ## Known limitations
-- No login rate limiting yet (planned for PA4 security work).
+- Real reset letters were not sent through an SMTP server yet; the flow is tested with Django's test mailbox and the console.
+- Accounts created without an e-mail can restore a password only with `python manage.py changepassword <name>`.
 - The live NBRK feed could not be called from the build environment; parsing is tested on a sample document. Run
   `update_rates` once and check the printed rate against nationalbank.kz.
 - The UI was checked in a desktop browser (light/dark, phone width 375 px, EN/RU); not yet tested in Safari/iOS.

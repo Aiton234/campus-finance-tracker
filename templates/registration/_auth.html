@@ -23,11 +23,12 @@
           <div class="field">
             <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
             {{ f.errors }}
-            {% if f.help_text and register %}<details class="help"><summary>{% trans "Requirements" %}</summary>{{ f.help_text|safe }}</details>{% endif %}
+            {% if f.name == "email" %}<div class="help">{{ f.help_text }}</div>{% elif f.help_text and register %}<details class="help"><summary>{% trans "Requirements" %}</summary>{{ f.help_text|safe }}</details>{% endif %}
           </div>
         {% endfor %}
         <button class="btn primary block">{{ submit }}</button>
       </form>
+      {% if not register %}<p class="switch"><a href="{% url 'password_reset' %}">{% trans "Forgot your password?" %}</a></p>{% endif %}
       <p class="switch">{{ switch_text }} <a href="{{ switch_url }}">{{ switch_link }}</a></p>
     </section>
   </div>
