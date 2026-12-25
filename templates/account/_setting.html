@@ -1,0 +1,4 @@
+<div class="setting">
+  <div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{% if f.help_text %}<p id="{{ f.auto_id }}_helptext">{{ f.help_text }}</p>{% endif %}{{ f.errors }}</div>
+  {{ f }}
+</div>

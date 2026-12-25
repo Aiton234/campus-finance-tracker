@@ -15,6 +15,11 @@ Course project: Capstone Project CP 2026, Astana IT University (individual proje
 - F6 Warnings at exactly 75%, 90% and 100% of a limit (monthly and per category), plus the amount over the limit.
 - F7 CSV export of the month ("Download CSV" tile; opens in Excel).
 - "How much can I spend per day": the rest of the monthly limit divided by the days left, today included.
+- Regular payments and income (dormitory, internet, stipend): due dates, "late" marks, one button to record the payment.
+  Money for payments still ahead this month is not counted in the amount per day.
+- Comparison with previous months: six months of expenses and the largest changes by category. An unfinished month is
+  compared with the same days of the previous one.
+- Settings: theme, currencies, warning levels (75% and 90% by default), copying limits to a new month, page size and more.
 - Account page: e-mail, password change, deleting all money data or the whole account (both ask for the password).
   `export.csv?month=all` downloads everything first.
 - Password reset by e-mail link (works once, for one hour). The e-mail is optional at registration.
@@ -47,7 +52,7 @@ Open http://127.0.0.1:8000/ and create an account. Language: EN/RU buttons in th
 
 ## Tests and checks
 ```powershell
-pytest budget --cov=budget      # 121 tests
+pytest budget --cov=budget      # 159 tests
 ruff check .
 bandit -q -r budget config -c pyproject.toml
 pip-audit -r requirements.txt
@@ -58,7 +63,8 @@ On Windows, bandit may not apply `exclude_dirs` to `budget\tests` (backslash pat
 add `-x "*\tests\*"` locally. CI on Linux is not affected.
 
 After editing `locale/ru/LC_MESSAGES/django.po`, rebuild the `.mo` file with `python scripts/compile_messages.py`
-(no GNU gettext needed). Note: in `{% trans %}` strings a literal `%` must be written as `%%` in the `.po` msgid.
+(no GNU gettext needed);
+`python scripts/missing_translations.py` lists strings without a translation. Note: in `{% trans %}` strings a literal `%` must be written as `%%` in the `.po` msgid.
 
 ## Performance
 ```powershell
@@ -70,7 +76,7 @@ user and rolls everything back; it exits with code 1 if the target is missed.
 
 | Date | System | Rows | Requests | Median | p95 | Slowest |
 |------|--------|------|----------|--------|-----|---------|
-| 2026-12-25 | Windows 11, Python 3.14.7, SQLite, DEBUG on | 5,000 | 100 | 46.1 ms | 52.0 ms | 65.0 ms |
+| 2026-12-25 | Windows 11, Python 3.14.7, SQLite, DEBUG on | 5,000 | 60 | 71.3 ms | 83.0 ms | 84.3 ms |
 
 All times are in `docs/performance-log.csv`. They cover the whole Django application but not the network, and were
 measured on SQLite, not on PostgreSQL.
@@ -88,10 +94,11 @@ For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: 
 - `budget/models.py` – data model (Category, Transaction, MonthlyLimit, CategoryLimit, ExchangeRate)
 - `budget/services.py` – money conversion, monthly summary, limit status, NBRK rate parsing
 - `budget/throttle.py` – limit of failed logins and reset letters
+- `budget/planning.py` – regular payments, limits of a new month, comparison of months
 - `budget/account.py` – account page, password change and reset, deleting data
 - `budget/importers.py` – statement parsing (pypdf), automatic categories, receipt QR parsing
 - `budget/views.py`, `forms.py`, `templates/` – web layer (HTMX returns the `_dashboard.html` fragment)
-- `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files); its rules are in `CLAUDE.md`
+- `static/css/app.css`, `dark.css` – the whole design (no inline styles: the CSP allows only own files); its rules are in `CLAUDE.md`
 - `budget/tests/` – unit and integration tests
 - `docs/ai-log.md` – AI usage log required by the course
 

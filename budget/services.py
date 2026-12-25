@@ -9,11 +9,12 @@ from django.conf import settings
 from django.db.models import Sum
 from django.utils.translation import gettext, gettext_noop
 
-from .models import Category, CategoryLimit, Currency, ExchangeRate, Kind, MonthlyLimit, Transaction
+from .models import Category, CategoryLimit, Currency, ExchangeRate, Kind, MonthlyLimit, Preferences, Transaction
 
 CENT = Decimal("0.01")
-# Warning thresholds from the charter (F6), same as Spendee: 75%, 90% and 100% of a limit.
-THRESHOLDS = (Decimal("75"), Decimal("90"), Decimal("100"))
+# Default warnings from the charter (F6), same as Spendee: 75%, 90% and 100% of a limit.
+# The first two can be changed in the settings.
+WARNINGS = (75, 90)
 DEFAULT_CATEGORIES = [
     gettext_noop("Food"),
     gettext_noop("Transport"),
@@ -65,29 +66,34 @@ def create_default_categories(user) -> None:
     )
 
 
-def limit_status(spent: Decimal, limit: Decimal | None) -> dict:
+def get_preferences(user) -> Preferences:
+    """The user's settings; the defaults are not written to the database until something is saved."""
+    return Preferences.objects.filter(user=user).first() or Preferences(user=user)
+
+
+def limit_status(spent: Decimal, limit: Decimal | None, warnings: tuple[int, int] = WARNINGS) -> dict:
     """Compare spending with a limit.
 
-    `level` is the highest threshold reached (0, 75, 90 or 100). `status` is one of
-    "ok", "warn75", "warn90", "reached" (exactly 100%) or "exceeded" (more than 100%).
+    `level` is the highest threshold reached (0, 75, 90 or 100 by default). `status` is one of
+    "ok", "warn1", "warn2", "reached" (exactly 100%) or "exceeded" (more than 100%).
     The exact percentage is compared, the rounded one is only for display."""
     if not limit:
         return {"limit": None, "percent": None, "level": 0, "status": None, "remaining": None, "over": None}
     exact = Decimal(spent) / Decimal(limit) * 100
-    level = max((t for t in THRESHOLDS if exact >= t), default=Decimal("0"))
+    level = max((t for t in (*warnings, 100) if exact >= t), default=0)
     if spent > limit:
         status = "exceeded"
     elif level == 100:
         status = "reached"
     elif level:
-        status = f"warn{level}"
+        status = "warn2" if level == warnings[1] else "warn1"
     else:
         status = "ok"
     return {
         "limit": limit,
         "percent": exact.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP),
         "bar": min(int(exact), 100),
-        "level": int(level),
+        "level": level,
         "status": status,
         "remaining": limit - spent,
         "over": max(spent - limit, Decimal("0")),
@@ -105,7 +111,7 @@ def daily_allowance(remaining: Decimal | None, month: dt.date, today: dt.date) -
     return {"days": days, "amount": (remaining / days).quantize(Decimal("1"), rounding=ROUND_DOWN)}
 
 
-def month_summary(user, month: dt.date) -> dict:
+def month_summary(user, month: dt.date, warnings: tuple[int, int] = WARNINGS) -> dict:
     """Totals, limit status and per-category expenses for one month (all in KZT)."""
     month = first_of_month(month)
     rows = Transaction.objects.filter(user=user, date__gte=month, date__lt=next_month(month))
@@ -124,7 +130,7 @@ def month_summary(user, month: dt.date) -> dict:
     for limit_id, cid, amount in cat_limits:
         spent = spent_by_id.get(cid, Decimal("0"))
         category_budgets.append(
-            {"id": cid, "limit_id": limit_id, "name": names[cid], "spent": spent, **limit_status(spent, amount)}
+            {"id": cid, "limit_id": limit_id, "name": names[cid], "spent": spent, **limit_status(spent, amount, warnings)}
         )
     category_budgets.sort(key=lambda b: (-b["percent"], b["name"]))
     return {
@@ -132,7 +138,7 @@ def month_summary(user, month: dt.date) -> dict:
         "income": income,
         "expense": expense,
         "balance": income - expense,
-        **limit_status(expense, limit_obj.amount_kzt if limit_obj else None),
+        **limit_status(expense, limit_obj.amount_kzt if limit_obj else None, warnings),
         "by_category": [(name, total) for _cid, name, total in by_category],
         "by_category_ids": [cid for cid, _name, _total in by_category],
         "category_budgets": category_budgets,

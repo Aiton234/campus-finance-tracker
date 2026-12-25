@@ -7,7 +7,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
 from . import throttle
-from .models import Attempt, Category, CategoryLimit, Kind, MonthlyLimit, Transaction
+from .models import Attempt, Category, CategoryLimit, Kind, MonthlyLimit, Preferences, RecurringPayment, Transaction
+from .planning import first_month
 from .services import current_usd_rate, first_of_month, to_kzt
 
 
@@ -128,6 +129,86 @@ class CategoryForm(forms.ModelForm):
         if commit:
             obj.save()
         return obj
+
+
+class RecurringForm(forms.ModelForm):
+    class Meta:
+        model = RecurringPayment
+        fields = ["kind", "name", "amount", "currency", "category", "day"]
+        labels = {
+            "kind": _("Type"),
+            "name": _("Name"),
+            "amount": _("Amount"),
+            "currency": _("Currency"),
+            "category": _("Category"),
+            "day": _("Day of the month"),
+        }
+        help_texts = {"day": _("From 1 to 31. In shorter months it is the last day.")}
+        widgets = {
+            "kind": forms.RadioSelect,
+            "name": forms.TextInput(attrs={"placeholder": _("e.g. Dormitory"), "autocomplete": "off"}),
+            "amount": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "placeholder": "0", "inputmode": "decimal"}),
+            "day": forms.NumberInput(attrs={"min": 1, "max": 31, "placeholder": "1", "inputmode": "numeric"}),
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.fields["category"].queryset = Category.objects.filter(user=user)
+        self.fields["category"].empty_label = _("Choose…")
+        self.fields["kind"].choices = [(Kind.EXPENSE, Kind.EXPENSE.label), (Kind.INCOME, Kind.INCOME.label)]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("kind") == Kind.EXPENSE and not data.get("category"):
+            self.add_error("category", _("Choose a category for an expense."))
+        return data
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.user = self.user
+        if obj.kind == Kind.INCOME:
+            obj.category = None
+        if obj.pk is None:
+            obj.start = first_month(obj.day, dt.date.today())
+        if commit:
+            obj.save()
+        return obj
+
+
+class PreferencesForm(forms.ModelForm):
+    class Meta:
+        model = Preferences
+        fields = [
+            "theme",
+            "display_currency",
+            "entry_currency",
+            "page_size",
+            "first_warning",
+            "second_warning",
+            "carry_limits",
+            "plan_ahead",
+            "show_comparison",
+        ]
+        labels = {
+            "theme": _("Theme"),
+            "display_currency": _("Show amounts in"),
+            "entry_currency": _("Currency of new transactions"),
+            "page_size": _("Transactions on the page"),
+            "first_warning": _("First warning"),
+            "second_warning": _("Second warning"),
+            "carry_limits": _("Repeat limits every month"),
+            "plan_ahead": _("Set aside money for regular payments"),
+            "show_comparison": _("Compare with previous months"),
+        }
+        help_texts = {
+            "page_size": _("The rest opens with the “Show more” button."),
+            "first_warning": _("Yellow, when this part of a limit is spent."),
+            "second_warning": _("Orange. The red warning at 100% is always on."),
+            "carry_limits": _("When a new month starts, the limits of the previous one are copied."),
+            "plan_ahead": _("The amount per day does not include payments that are still ahead this month."),
+            "show_comparison": _("A block with the last six months on the overview page."),
+        }
 
 
 class RegisterForm(UserCreationForm):

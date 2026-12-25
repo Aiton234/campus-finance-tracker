@@ -1,0 +1,29 @@
+/* Dark theme: only the colours differ. base.html loads this file always, never or by the system
+   setting, depending on the theme chosen by the user. */
+:root {
+  --accent: #3a69e6;
+  --accent-ink: #8fb0ff;
+  --accent-soft: #162a5c;
+  --ink: #e9eefb;
+  --on-ink: #0a1428;
+  --bg: #070d1b;
+  --wash-1: rgba(63, 111, 238, .20);
+  --wash-2: rgba(19, 160, 140, .10);
+  --wash-3: rgba(150, 90, 220, .10);
+  --grain: .06;
+  --fg: #eaeffb;
+  --muted: #9aa6c3;
+  --card: #0e182f;
+  --card-2: #16223f;
+  --line: #1e2b4b;
+  --field: #33436b;
+  --hero-1: #17306f; --hero-2: #101f45; --hero-3: #0e3a48;
+  --income: #46d9b4;  --income-soft: #0d332d;
+  --expense: #ff8b9c; --expense-soft: #3a1826;
+  --notice: #f4c65f;  --notice-soft: #342a12;
+  --warn: #ffa56a;    --warn-soft: #392415;
+  --danger: #ff8b9c;  --danger-soft: #3a1826;
+  --e1: 0 1px 1px rgba(1, 4, 14, .4), 0 8px 20px -8px rgba(1, 4, 14, .6);
+  --e2: 0 1px 2px rgba(1, 4, 14, .5), 0 10px 20px -8px rgba(1, 4, 14, .6), 0 30px 50px -20px rgba(1, 4, 14, .9);
+  --e-accent: 0 1px 2px rgba(1, 4, 14, .4), 0 14px 28px -12px rgba(63, 111, 238, .55);
+}

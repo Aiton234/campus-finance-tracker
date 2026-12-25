@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import throttle
 from .forms import ConfirmPasswordForm, EmailForm, LoginForm, ResetRequestForm
-from .models import CategoryLimit, MerchantRule, MonthlyLimit, Transaction
+from .models import CategoryLimit, MerchantRule, MonthlyLimit, RecurringPayment, Transaction
 from .views import SESSION_KEY
 
 
@@ -56,6 +56,7 @@ def delete_data(request):
         MonthlyLimit.objects.filter(user=request.user).delete()
         CategoryLimit.objects.filter(category__user=request.user).delete()
         MerchantRule.objects.filter(user=request.user).delete()
+        RecurringPayment.objects.filter(user=request.user).delete()
     request.session.pop(SESSION_KEY, None)  # an uploaded statement that was not confirmed yet
     messages.success(request, _("Your data has been deleted."))
     return redirect("dashboard")

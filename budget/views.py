@@ -12,22 +12,41 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import CategoryForm, CategoryLimitForm, LimitForm, RegisterForm, StatementUploadForm, TransactionForm
+from .forms import (
+    CategoryForm,
+    CategoryLimitForm,
+    LimitForm,
+    PreferencesForm,
+    RecurringForm,
+    RegisterForm,
+    StatementUploadForm,
+    TransactionForm,
+)
 from .importers import Categorizer, merchant_key, parse_receipt_qr, parse_statement_text, pdf_to_text
-from .models import Category, CategoryLimit, Currency, Kind, MerchantRule, Transaction
+from .models import (
+    Category,
+    CategoryLimit,
+    Currency,
+    Kind,
+    MerchantRule,
+    Preferences,
+    RecurringDone,
+    RecurringPayment,
+    Transaction,
+)
+from .planning import carry_over_limits, compare_months, due_date, month_payments, planned_expenses, record_payment
 from .services import (
     create_default_categories,
     current_usd_rate,
     daily_allowance,
     first_of_month,
     from_kzt,
+    get_preferences,
     month_summary,
     next_month,
     prev_month,
     to_kzt,
 )
-
-PAGE_SIZE = 50  # transactions shown before "Show all"; keeps the dashboard fast with thousands of rows
 
 
 def register(request):
@@ -47,22 +66,28 @@ def _parse_month(value: str | None) -> dt.date:
         return first_of_month(dt.date.today())
 
 
-def _display_currency(request) -> str:
+def _display_currency(request, prefs) -> str:
     chosen = request.GET.get("cur")
     if chosen in Currency.values:
         request.session["currency"] = chosen
-    return request.session.get("currency", Currency.KZT)
+    return request.session.get("currency", prefs.display_currency)
 
 
 def _context(request, month, form=None, limit_form=None, cat_limit_form=None, editing=None):
-    currency = _display_currency(request)
+    today = dt.date.today()
+    prefs = get_preferences(request.user)
+    currency = _display_currency(request, prefs)
     rate = current_usd_rate()
-    summary = month_summary(request.user, month)
+    summary = month_summary(request.user, month, (prefs.first_warning, prefs.second_warning))
+    is_current = month == first_of_month(today)
+    payments = month_payments(request.user, today, rate) if is_current else []
+    planned = planned_expenses(payments) if prefs.plan_ahead else 0
+    remaining = summary["remaining"]
     show_all = request.GET.get("all") == "1"
     qs = Transaction.objects.filter(user=request.user, date__gte=month, date__lt=next_month(month)).select_related(
         "category"
     )
-    transactions = list(qs if show_all else qs[:PAGE_SIZE])
+    transactions = list(qs if show_all else qs[: prefs.page_size])
     chart = {
         "labels": [name for name, _total in summary["by_category"]],
         "values": [float(from_kzt(total, currency, rate)) for _name, total in summary["by_category"]],
@@ -80,13 +105,17 @@ def _context(request, month, form=None, limit_form=None, cat_limit_form=None, ed
         "month_key": month.strftime("%Y-%m"),
         "prev_key": prev_month(month).strftime("%Y-%m"),
         "next_key": next_month(month).strftime("%Y-%m"),
-        "is_current_month": month == first_of_month(dt.date.today()),
+        "is_current_month": is_current,
         "summary": summary,
-        "daily": daily_allowance(summary["remaining"], month, dt.date.today()),
+        "daily": daily_allowance(remaining - planned, month, today) if remaining is not None else None,
+        "planned": planned,
+        "shortage": planned - remaining if remaining and 0 < remaining < planned else None,
+        "payments": payments,
+        "comparison": compare_months(request.user, month, today) if prefs.show_comparison else None,
         "transactions": transactions,
-        "hidden_count": 0 if show_all else max(summary["count"] - PAGE_SIZE, 0),
+        "hidden_count": 0 if show_all else max(summary["count"] - prefs.page_size, 0),
         "chart": chart,
-        "form": form or TransactionForm(user=request.user),
+        "form": form or TransactionForm(user=request.user, initial={"currency": prefs.entry_currency}),
         "editing": editing,
         "limit_form": limit_form or LimitForm(),
         "cat_limit_form": cat_limit_form or CategoryLimitForm(user=request.user),
@@ -111,6 +140,8 @@ def _prefill_form(request):
 
 @login_required
 def dashboard(request):
+    if carry_over_limits(request.user, get_preferences(request.user), dt.date.today()):
+        messages.success(request, _("New month: the limits of the previous one were copied."))
     return _render_dashboard(request, _parse_month(request.GET.get("month")), form=_prefill_form(request))
 
 
@@ -215,6 +246,91 @@ def delete_category(request, pk):
     obj.delete()  # transactions keep their amounts and become "uncategorised"
     messages.success(request, _("Category deleted."))
     return redirect("categories")
+
+
+# --- Regular payments ------------------------------------------------------------
+
+
+def _recurring_page(request, form, editing=None):
+    today = dt.date.today()
+    payments = list(RecurringPayment.objects.filter(user=request.user).select_related("category"))
+    month = first_of_month(today)
+    done = set(RecurringDone.objects.filter(payment__user=request.user, month=month).values_list("payment_id", flat=True))
+    for p in payments:  # the next date that still needs attention
+        p.next_due = due_date(p.day, max(p.start, next_month(month) if p.pk in done else month))
+    return render(request, "budget/recurring.html", {"form": form, "payments": payments, "editing": editing})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def recurring(request):
+    form = RecurringForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Payment added."))
+        return redirect("recurring")
+    return _recurring_page(request, form)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def edit_recurring(request, pk):
+    obj = get_object_or_404(RecurringPayment, pk=pk, user=request.user)
+    form = RecurringForm(request.POST or None, instance=obj, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Changes saved."))
+        return redirect("recurring")
+    return _recurring_page(request, form, editing=obj)
+
+
+@login_required
+@require_POST
+def delete_recurring(request, pk):
+    get_object_or_404(RecurringPayment, pk=pk, user=request.user).delete()  # recorded transactions stay
+    messages.success(request, _("Payment deleted."))
+    return redirect("recurring")
+
+
+@login_required
+@require_POST
+def pay_recurring(request, pk):
+    """mode=add records the payment as a transaction, mode=mark only marks it, mode=undo removes such a mark."""
+    today = dt.date.today()
+    month = first_of_month(today)
+    payment = get_object_or_404(RecurringPayment, pk=pk, user=request.user, start__lte=month)
+    mode = request.POST.get("mode")
+    if mode == "undo":  # a mark with a transaction is removed by deleting the transaction
+        RecurringDone.objects.filter(payment=payment, month=month, transaction=None).delete()
+    elif mode in ("add", "mark") and record_payment(payment, today, current_usd_rate(), create=mode == "add"):
+        messages.success(request, _("Transaction saved.") if mode == "add" else _("Marked as paid."))
+    return _render_dashboard(request, month)
+
+
+# --- Settings ----------------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def preferences(request):
+    form = PreferencesForm(request.POST or None, instance=get_preferences(request.user))
+    if request.method == "POST" and form.is_valid():
+        prefs = form.save()
+        request.session["currency"] = prefs.display_currency
+        messages.success(request, _("Settings saved."))
+        return redirect("preferences")
+    return render(request, "account/preferences.html", {"form": form})
+
+
+@login_required
+@require_POST
+def reset_preferences(request):
+    old = Preferences.objects.filter(user=request.user).first()
+    if old:  # keep the note that this month's limits were already copied
+        Preferences(pk=old.pk, user=request.user, limits_carried=old.limits_carried).save()
+    request.session.pop("currency", None)
+    messages.success(request, _("Default settings restored."))
+    return redirect("preferences")
 
 
 # --- Bank statement import -----------------------------------------------------

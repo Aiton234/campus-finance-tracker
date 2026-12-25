@@ -5,10 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "attributesToSettle": ["class", "width", "height"]}'>
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="{% if prefs.theme == 'dark' %}dark{% elif prefs.theme == 'light' %}light{% else %}light dark{% endif %}">
   <title>{% block title %}StudyBudget{% endblock %}</title>
   <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% if prefs.theme != "light" %}<link rel="stylesheet" href="{% static 'css/dark.css' %}"{% if prefs.theme != "dark" %} media="(prefers-color-scheme: dark)"{% endif %}>{% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% include "_icons.html" %}
@@ -24,11 +25,12 @@
       {% url 'scan_receipt' as scan_url %}{% url 'import_statement' as import_url %}
       <a href="{{ scan_url }}" {% if request.path == scan_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-qr"/></svg><span>{% trans "Scan" %}</span></a>
       <a href="{{ import_url }}" {% if request.path|slice:":8" == "/import/" %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-upload"/></svg><span>{% trans "Import" %}</span></a>
+      {% url 'recurring' as rec_url %}<a href="{{ rec_url }}" {% if request.path|slice:":10" == rec_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-calendar"/></svg><span>{% trans "Payments" %}</span></a>
       <a href="{{ cat_url }}" {% if request.path == cat_url %}aria-current="page"{% endif %}><svg class="ic"><use href="#i-tag"/></svg><span>{% trans "Categories" %}</span></a>
     </nav>
     <div class="top-right">
       {% include "_lang.html" %}
-      <a class="userchip" href="{% url 'account' %}" title="{% trans 'Account' %}" aria-label="{% trans 'Account' %}: {{ user.username }}"><span class="avatar">{{ user.username|first|upper }}</span><span class="uname">{{ user.username }}</span></a>
+      <a class="userchip" href="{% url 'preferences' %}" title="{% trans 'Settings' %}" aria-label="{% trans 'Settings' %}: {{ user.username }}"><span class="avatar">{{ user.username|first|upper }}</span><span class="uname">{{ user.username }}</span></a>
       <form action="{% url 'logout' %}" method="post">{% csrf_token %}
         <button class="iconbtn" title="{% trans 'Log out' %}" aria-label="{% trans 'Log out' %}"><svg class="ic"><use href="#i-logout"/></svg></button>
       </form>

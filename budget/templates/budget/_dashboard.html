@@ -16,6 +16,9 @@
     </div>
     {% if daily %}
     <p class="hero-daily"><b>{% money daily.amount %}</b><span>{% if daily.days == 1 %}{% trans "can be spent today, the last day of the month" %}{% else %}{% blocktrans count n=daily.days %}a day can be spent until the end of the month ({{ n }} day with today){% plural %}a day can be spent until the end of the month ({{ n }} days with today){% endblocktrans %}{% endif %}</span></p>
+    {% if planned %}<p class="hero-note">{% trans "Already set aside for regular payments:" %} <b>{% money planned %}</b></p>{% endif %}
+    {% elif shortage is not None %}
+    <p class="hero-short"><b>{% trans "Nothing left for daily spending" %}</b> {% trans "After the regular payments the limit will be exceeded by" %} {% money shortage %}.</p>
     {% else %}
     <p class="hero-lead">{% trans "Your personal finance assistant: see how much you can still spend this month." %}</p>
     {% endif %}
@@ -88,6 +91,35 @@
     </aside>
 
     <div class="main">
+      {# ---------- regular payments ---------- #}
+      {% if payments %}
+      <section class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-calendar"/></svg>{% trans "Regular payments" %}</h2><a class="btn ghost sm" href="{% url 'recurring' %}">{% trans "Manage" %}</a></div>
+        <ul class="paylist">
+          {% for r in payments %}{% with p=r.payment %}
+          <li {% if r.done %}class="is-done"{% endif %}>
+            {% if p.kind == 'income' %}<span class="avatar income"><svg class="ic"><use href="#i-up-arrow"/></svg></span>{% else %}<span class="avatar {{ p.category|cat_color }}">{{ p.name|initial }}</span>{% endif %}
+            <span class="tx-main"><span class="tx-title">{{ p.name }}</span>
+              {% if r.done %}<span class="tx-note">{% if p.kind == 'income' %}{% trans "Received" %}{% else %}{% trans "Paid" %}{% endif %}</span>
+              {% elif r.late %}<span class="tx-note late">{% blocktrans count n=r.late with d=r.due|date:"j E" %}{{ d }}, {{ n }} day late{% plural %}{{ d }}, {{ n }} days late{% endblocktrans %}</span>
+              {% elif r.days == 0 %}<span class="tx-note soon">{% trans "Today" %}</span>
+              {% else %}<span class="tx-note">{% blocktrans count n=r.days with d=r.due|date:"j E" %}{{ d }}, in {{ n }} day{% plural %}{{ d }}, in {{ n }} days{% endblocktrans %}</span>{% endif %}
+            </span>
+            <b class="amt {{ p.kind }}">{% if p.kind == 'expense' %}−{% else %}+{% endif %}{% money r.amount_kzt %}</b>
+            {% if not r.done %}
+            <form class="pay-actions" method="post" action="{% url 'pay_recurring' p.pk %}" hx-post="{% url 'pay_recurring' p.pk %}" hx-target="#dashboard" hx-swap="outerHTML">{% csrf_token %}
+              <button class="btn soft sm" name="mode" value="add" title="{% trans 'Adds a transaction with today’s date' %}">{% trans "Record" %}</button>
+              <button class="btn ghost sm" name="mode" value="mark" title="{% trans 'The transaction is already in the list, for example from the bank statement' %}">{% trans "Already in the list" %}</button>
+            </form>
+            {% elif not r.done.transaction_id %}
+            <form class="pay-actions" method="post" action="{% url 'pay_recurring' p.pk %}" hx-post="{% url 'pay_recurring' p.pk %}" hx-target="#dashboard" hx-swap="outerHTML">{% csrf_token %}<button class="btn ghost sm" name="mode" value="undo">{% trans "Undo" %}</button></form>
+            {% endif %}
+          </li>
+          {% endwith %}{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
       {# ---------- monthly limit ---------- #}
       <section class="card limit s-{{ summary.status|default:'none' }}">
         <div class="card-head">
@@ -101,20 +133,20 @@
           </div>
           <div class="meter big">
             <progress class="s-{{ summary.status }}" max="100" value="{{ summary.bar }}">{{ summary.percent }}%</progress>
-            <i class="mark m75" title="75%"></i><i class="mark m90" title="90%"></i>
+            <i class="mark at{{ prefs.first_warning }}"></i><i class="mark at{{ prefs.second_warning }}"></i>
           </div>
-          <div class="meter-scale"><span>0</span><span class="p75">75%</span><span class="p90">90%</span><span>100%</span></div>
+          <div class="meter-scale"><span>0</span><span class="at{{ prefs.first_warning }}">{{ prefs.first_warning }}%</span><span class="at{{ prefs.second_warning }}">{{ prefs.second_warning }}%</span><span>100%</span></div>
           {% if summary.status == 'exceeded' %}
             <p class="alert danger" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "Limit exceeded by" %} {% money summary.over %}</p>
           {% elif summary.status == 'reached' %}
             <p class="alert danger" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "You have reached 100% of your limit." %}</p>
-          {% elif summary.status == 'warn90' %}
-            <p class="alert warn" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% trans "Warning: you have used 90% of your limit." %}</p>
-          {% elif summary.status == 'warn75' %}
-            <p class="alert notice" role="alert"><svg class="ic"><use href="#i-info"/></svg>{% trans "Heads up: you have used 75% of your limit." %}</p>
+          {% elif summary.status == 'warn2' %}
+            <p class="alert warn" role="alert"><svg class="ic"><use href="#i-alert"/></svg>{% blocktrans with p=summary.level %}Warning: you have used {{ p }}% of your limit.{% endblocktrans %}</p>
+          {% elif summary.status == 'warn1' %}
+            <p class="alert notice" role="alert"><svg class="ic"><use href="#i-info"/></svg>{% blocktrans with p=summary.level %}Heads up: you have used {{ p }}% of your limit.{% endblocktrans %}</p>
           {% endif %}
         {% else %}
-          <p class="empty-line">{% trans "No limit set for this month. Set one to get warnings at 75%, 90% and 100%." %}</p>
+          <p class="empty-line">{% blocktrans with a=prefs.first_warning b=prefs.second_warning %}No limit set for this month. Set one to get warnings at {{ a }}%, {{ b }}% and 100%.{% endblocktrans %}</p>
         {% endif %}
         <details class="inline-form" {% if not summary.limit or limit_form.errors %}open{% endif %}>
           <summary>{% if summary.limit %}{% trans "Change limit" %}{% else %}{% trans "Set limit" %}{% endif %}</summary>
@@ -142,8 +174,8 @@
             <div class="meter"><progress class="s-{{ b.status }}" max="100" value="{{ b.bar }}"></progress></div>
             {% if b.status == 'exceeded' %}<p class="b-msg danger">{% trans "Over by" %} {% money b.over %}</p>
             {% elif b.status == 'reached' %}<p class="b-msg danger">{% trans "Limit reached" %}</p>
-            {% elif b.status == 'warn90' %}<p class="b-msg warn">{% trans "90% used" %}</p>
-            {% elif b.status == 'warn75' %}<p class="b-msg notice">{% trans "75% used" %}</p>{% endif %}
+            {% elif b.status == 'warn2' %}<p class="b-msg warn">{% blocktrans with p=b.level %}{{ p }}% used{% endblocktrans %}</p>
+            {% elif b.status == 'warn1' %}<p class="b-msg notice">{% blocktrans with p=b.level %}{{ p }}% used{% endblocktrans %}</p>{% endif %}
           </div>
         {% empty %}
           <p class="empty-line">{% trans "Set a limit for a category, for example Food or Entertainment." %}</p>
@@ -174,6 +206,31 @@
           {{ chart|json_script:"chart-data" }}
         {% else %}<p class="empty-line">{% trans "No expenses yet." %}</p>{% endif %}
       </section>
+
+      {# ---------- comparison of months ---------- #}
+      {% if comparison %}
+      <section class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-bars"/></svg>{% trans "Compared with previous months" %}</h2></div>
+        <ul class="history">
+          {% for h in comparison.history %}
+            <li {% if h.current %}class="now"{% endif %}><span>{{ h.month|date:"F" }}</span><progress max="100" value="{{ h.bar }}" aria-hidden="true"></progress><b>{% money h.total %}</b></li>
+          {% endfor %}
+        </ul>
+        {% if comparison.total_before %}
+        <p class="compare-lead">
+          {% if comparison.percent == 0 %}{% trans "You have spent as much as" %}
+          {% else %}{% trans "You have spent" %} <b class="{% if comparison.percent > 0 %}more{% else %}less{% endif %}">{% if comparison.percent > 0 %}{% blocktrans with p=comparison.percent_abs %}{{ p }}% more{% endblocktrans %}{% else %}{% blocktrans with p=comparison.percent_abs %}{{ p }}% less{% endblocktrans %}{% endif %}</b> {% trans "than" %}{% endif %}
+          {% if comparison.until %}{% blocktrans with d=comparison.until|date:"j E" %}by {{ d }}{% endblocktrans %}{% else %}{% blocktrans with m=comparison.before|date:"F" %}in the previous month ({{ m }}){% endblocktrans %}{% endif %}.
+        </p>
+        {% if comparison.changes %}
+        <ul class="changes">
+          {% for c in comparison.changes %}
+            <li><span class="dot {{ c.id|cat_color }}"></span><span class="l-name">{{ c.name }}</span><span class="muted">{% money c.before %} → {% money c.now %}</span><b class="{% if c.more %}more{% else %}less{% endif %}">{% if c.more %}+{% else %}−{% endif %}{% money c.diff %}</b></li>
+          {% endfor %}
+        </ul>
+        {% endif %}{% endif %}
+      </section>
+      {% endif %}
 
       {# ---------- transactions ---------- #}
       <section class="card">

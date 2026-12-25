@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Settings" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <div class="toolbar title-row"><h1>{% trans "Settings" %}</h1>{% include "account/_tabs.html" %}</div>
+  <form method="post" class="settings">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <section class="card">
+      <h2>{% trans "Appearance" %}</h2>
+      {% include "account/_setting.html" with f=form.theme %}
+      {% include "account/_setting.html" with f=form.page_size %}
+      {% include "account/_setting.html" with f=form.show_comparison %}
+    </section>
+    <section class="card">
+      <h2>{% trans "Money" %}</h2>
+      {% include "account/_setting.html" with f=form.display_currency %}
+      {% include "account/_setting.html" with f=form.entry_currency %}
+      {% include "account/_setting.html" with f=form.plan_ahead %}
+    </section>
+    <section class="card">
+      <h2>{% trans "Limits and warnings" %}</h2>
+      {% include "account/_setting.html" with f=form.first_warning %}
+      {% include "account/_setting.html" with f=form.second_warning %}
+      {% include "account/_setting.html" with f=form.carry_limits %}
+    </section>
+    <div class="settings-actions">
+      <button class="btn primary">{% trans "Save" %}</button>
+      <button class="btn ghost" form="reset-settings">{% trans "Restore defaults" %}</button>
+    </div>
+  </form>
+  <form method="post" id="reset-settings" action="{% url 'reset_preferences' %}" data-confirm="{% trans 'Restore the default settings?' %}">{% csrf_token %}</form>
+</div>
+{% endblock %}

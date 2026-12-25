@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load i18n money %}
+{% block title %}{% trans "Regular payments" %} · StudyBudget{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <div class="toolbar"><h1>{% trans "Regular payments" %}</h1></div>
+  <p class="muted lead">{% trans "Dormitory, internet, subscriptions, stipend. The site reminds you about them and sets the money aside in advance." %}</p>
+
+  <section class="card" {% if editing %}id="edit"{% endif %}>
+    <div class="card-head"><h2>{% if editing %}<svg class="ic"><use href="#i-edit"/></svg>{% trans "Edit payment" %}{% else %}<svg class="ic"><use href="#i-plus"/></svg>{% trans "New payment" %}{% endif %}</h2>
+      {% if editing %}<a class="btn ghost sm" href="{% url 'recurring' %}">{% trans "Cancel" %}</a>{% endif %}</div>
+    <form method="post" class="txform">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="seg kind" role="radiogroup" aria-label="{{ form.kind.label }}">
+        {% for radio in form.kind %}<label class="{{ radio.data.value }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+      </div>
+      <div class="field"><label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}{{ form.name.errors }}</div>
+      <div class="two">
+        <div class="field"><label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="field"><label for="{{ form.currency.id_for_label }}">{{ form.currency.label }}</label>{{ form.currency }}{{ form.currency.errors }}</div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="{{ form.day.id_for_label }}">{{ form.day.label }}</label>{{ form.day }}{{ form.day.errors }}<div class="help">{{ form.day.help_text }}</div></div>
+        <div class="field f-category"><label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}{{ form.category.errors }}</div>
+      </div>
+      <button class="btn primary block">{% if editing %}{% trans "Save changes" %}{% else %}{% trans "Add" %}{% endif %}</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2><svg class="ic"><use href="#i-calendar"/></svg>{% trans "Every month" %}</h2><span class="muted">{{ payments|length }}</span></div>
+    {% if payments %}
+    <ul class="paylist">
+      {% for p in payments %}
+        <li>
+          {% if p.kind == 'income' %}<span class="avatar income"><svg class="ic"><use href="#i-up-arrow"/></svg></span>{% else %}<span class="avatar {{ p.category|cat_color }}">{{ p.name|initial }}</span>{% endif %}
+          <span class="tx-main"><span class="tx-title">{{ p.name }}</span><span class="tx-note">{% trans "Next:" %} {{ p.next_due|date:"j E" }}{% if p.category %} · {{ p.category.name }}{% endif %}</span></span>
+          <b class="amt {{ p.kind }}">{% if p.kind == 'expense' %}−{% else %}+{% endif %}{% if p.currency == 'USD' %}${{ p.amount }}{% else %}{% money p.amount %}{% endif %}</b>
+          <span class="pay-actions">
+            <a class="iconbtn sm" href="{% url 'edit_recurring' p.pk %}" aria-label="{% trans 'Edit' %}: {{ p.name }}" title="{% trans 'Edit' %}"><svg class="ic"><use href="#i-edit"/></svg></a>
+            <form method="post" action="{% url 'delete_recurring' p.pk %}" data-confirm="{% trans 'Delete this payment? Recorded transactions will stay.' %}">{% csrf_token %}
+              <button class="iconbtn sm danger" aria-label="{% trans 'Delete' %}: {{ p.name }}" title="{% trans 'Delete' %}"><svg class="ic"><use href="#i-trash"/></svg></button>
+            </form>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty-line">{% trans "No regular payments yet. Start with the largest one, for example the dormitory." %}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

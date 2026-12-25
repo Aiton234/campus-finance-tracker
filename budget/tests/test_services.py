@@ -52,10 +52,10 @@ def test_summary_totals_and_categories(user):
     ("spent", "status", "level"),
     [
         ("7499", "ok", 0),
-        ("7500", "warn75", 75),
-        ("8999", "warn75", 75),
-        ("9000", "warn90", 90),
-        ("9999", "warn90", 90),
+        ("7500", "warn1", 75),
+        ("8999", "warn1", 75),
+        ("9000", "warn2", 90),
+        ("9999", "warn2", 90),
         ("10000", "reached", 100),
         ("10001", "exceeded", 100),
     ],
@@ -85,7 +85,7 @@ def test_category_limits_in_summary(user):
     add(user, "5000", cat="Transport")  # no limit for Transport -> not listed
     budgets = month_summary(user, MONTH)["category_budgets"]
     assert len(budgets) == 1
-    assert (budgets[0]["name"], budgets[0]["spent"], budgets[0]["status"]) == ("Food", Decimal("950.00"), "warn90")
+    assert (budgets[0]["name"], budgets[0]["spent"], budgets[0]["status"]) == ("Food", Decimal("950.00"), "warn2")
 
 
 def test_category_limit_of_other_month_ignored(user):

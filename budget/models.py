@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -87,6 +87,62 @@ class MerchantRule(models.Model):
 
     def __str__(self):
         return f"{self.keyword} -> {self.category}"
+
+
+class RecurringPayment(models.Model):
+    """A payment or income that repeats every month, e.g. dormitory, internet, stipend."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recurring")
+    name = models.CharField(max_length=60)
+    kind = models.CharField(max_length=7, choices=Kind.choices, default=Kind.EXPENSE)
+    category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL)
+    amount = models.DecimalField(max_digits=14, decimal_places=2, validators=[MONEY_MIN])
+    currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.KZT)
+    day = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(31)])
+    start = models.DateField()  # first day of the first month
+
+    class Meta:
+        ordering = ["day", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class RecurringDone(models.Model):
+    """This month's payment is made. Deleting its transaction also removes the mark, so the payment is due again.
+    `transaction` is empty when the user said the operation was already in the list."""
+
+    payment = models.ForeignKey(RecurringPayment, on_delete=models.CASCADE, related_name="done")
+    month = models.DateField()
+    transaction = models.OneToOneField(Transaction, null=True, blank=True, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["payment", "month"], name="uniq_recurring_per_month")]
+
+
+class Preferences(models.Model):
+    """Settings of one user. A missing row means the defaults."""
+
+    class Theme(models.TextChoices):
+        SYSTEM = "system", _("As in the system")
+        LIGHT = "light", _("Light")
+        DARK = "dark", _("Dark")
+
+    FIRST_WARNING = [(n, f"{n}%") for n in (50, 60, 70, 75, 80)]
+    SECOND_WARNING = [(n, f"{n}%") for n in (85, 90, 95)]
+    PAGE_SIZE = [(n, str(n)) for n in (25, 50, 100)]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferences")
+    theme = models.CharField(max_length=6, choices=Theme.choices, default=Theme.SYSTEM)
+    display_currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.KZT)
+    entry_currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.KZT)
+    page_size = models.PositiveSmallIntegerField(choices=PAGE_SIZE, default=50)
+    first_warning = models.PositiveSmallIntegerField(choices=FIRST_WARNING, default=75)
+    second_warning = models.PositiveSmallIntegerField(choices=SECOND_WARNING, default=90)
+    carry_limits = models.BooleanField(default=True)
+    plan_ahead = models.BooleanField(default=True)
+    show_comparison = models.BooleanField(default=True)
+    limits_carried = models.DateField(null=True, editable=False)  # the month for which limits were already copied
 
 
 class Attempt(models.Model):

@@ -1,0 +1,5 @@
+{% load i18n %}{% url 'preferences' as p_url %}{% url 'account' as a_url %}
+<nav class="seg tabs" aria-label="{% trans 'Settings' %}">
+  <a href="{{ p_url }}" {% if request.path == p_url %}class="on" aria-current="page"{% endif %}>{% trans "Settings" %}</a>
+  <a href="{{ a_url }}" {% if request.path == a_url %}class="on" aria-current="page"{% endif %}>{% trans "Account" %}</a>
+</nav>

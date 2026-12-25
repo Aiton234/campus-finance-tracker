@@ -86,12 +86,6 @@ msgstr "В этом месяце операций нет."
 msgid "Limit exceeded by"
 msgstr "Лимит превышен на"
 
-msgid "75%% used"
-msgstr "Использовано 75%%"
-
-msgid "90%% used"
-msgstr "Использовано 90%%"
-
 msgid "Add"
 msgstr "Добавить"
 
@@ -158,9 +152,6 @@ msgstr "Изменить операцию"
 msgid "Enter a name."
 msgstr "Введите название."
 
-msgid "Heads up: you have used 75%% of your limit."
-msgstr "Обратите внимание: использовано 75%% лимита."
-
 msgid "How much can I still spend this month?"
 msgstr "Сколько я ещё могу потратить в этом месяце?"
 
@@ -203,13 +194,6 @@ msgstr "Следующий месяц"
 
 msgid "No categories yet."
 msgstr "Категорий пока нет."
-
-msgid ""
-"No limit set for this month. Set one to get warnings at 75%%, 90%% and "
-"100%%."
-msgstr ""
-"Лимит на этот месяц не задан. Задайте его, чтобы получать предупреждения на "
-"75%%, 90%% и 100%%."
 
 msgid "Note"
 msgstr "Заметка"
@@ -259,9 +243,6 @@ msgstr "Тип"
 
 msgid "Uncategorised"
 msgstr "Без категории"
-
-msgid "Warning: you have used 90%% of your limit."
-msgstr "Внимание: использовано 90%% лимита."
 
 msgid "Welcome back"
 msgstr "С возвращением"
@@ -370,9 +351,6 @@ msgstr "Без категории"
 
 msgid "No operations found in this file. Is it a Kaspi Gold statement?"
 msgstr "В файле не найдено операций. Это точно выписка Kaspi Gold?"
-
-msgid "Open Kaspi.kz → Kaspi Gold → your card."
-msgstr "Откройте Kaspi.kz → Kaspi Gold → вашу карту."
 
 msgid "Operation"
 msgstr "Операция"
@@ -632,22 +610,259 @@ msgstr[0] "Слишком много попыток. Попробуйте чер
 msgstr[1] "Слишком много попыток. Попробуйте через %(n)s минуты."
 msgstr[2] "Слишком много попыток. Попробуйте через %(n)s минут."
 
-#, python-format
-msgid ""
-"%(n)s transaction, all limits and remembered shops will be deleted. Your "
-"account and categories will stay."
-msgid_plural ""
-"%(n)s transactions, all limits and remembered shops will be deleted. Your "
-"account and categories will stay."
-msgstr[0] ""
-"Будет удалено: %(n)s операция, все лимиты и запомненные магазины. Аккаунт и "
-"категории останутся."
-msgstr[1] ""
-"Будет удалено: %(n)s операции, все лимиты и запомненные магазины. Аккаунт и "
-"категории останутся."
-msgstr[2] ""
-"Будет удалено: %(n)s операций, все лимиты и запомненные магазины. Аккаунт и "
-"категории останутся."
-
 msgid "example"
 msgstr "пример"
+
+#, python-format
+msgid "%(p)s%% less"
+msgstr "на %(p)s%% меньше,"
+
+#, python-format
+msgid "%(p)s%% more"
+msgstr "на %(p)s%% больше,"
+
+#, python-format
+msgid "%(p)s%% used"
+msgstr "Использовано %(p)s%%"
+
+msgid "A block with the last six months on the overview page."
+msgstr "Блок с последними шестью месяцами на странице «Обзор»."
+
+msgid "Adds a transaction with today’s date"
+msgstr "Добавит операцию с сегодняшней датой"
+
+msgid "After the regular payments the limit will be exceeded by"
+msgstr "После регулярных платежей лимит будет превышен на"
+
+msgid "Already in the list"
+msgstr "Уже есть в списке"
+
+msgid "Already set aside for regular payments:"
+msgstr "Уже отложено на регулярные платежи:"
+
+msgid "Appearance"
+msgstr "Внешний вид"
+
+msgid "As in the system"
+msgstr "Системная"
+
+msgid "Compare with previous months"
+msgstr "Сравнивать с прошлыми месяцами"
+
+msgid "Compared with previous months"
+msgstr "Сравнение с прошлыми месяцами"
+
+msgid "Currency of new transactions"
+msgstr "Валюта новых операций"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Day of the month"
+msgstr "День месяца"
+
+msgid "Default settings restored."
+msgstr "Настройки сброшены."
+
+msgid "Delete this payment? Recorded transactions will stay."
+msgstr "Удалить этот платёж? Записанные операции останутся."
+
+msgid ""
+"Dormitory, internet, subscriptions, stipend. The site reminds you about them"
+" and sets the money aside in advance."
+msgstr ""
+"Общежитие, интернет, подписки, стипендия. Сайт напомнит о них и заранее "
+"отложит деньги."
+
+msgid "Edit payment"
+msgstr "Изменить платёж"
+
+msgid "Every month"
+msgstr "Каждый месяц"
+
+msgid "First warning"
+msgstr "Первое предупреждение"
+
+msgid "Second warning"
+msgstr "Второе предупреждение"
+
+msgid "From 1 to 31. In shorter months it is the last day."
+msgstr "От 1 до 31. В коротких месяцах это последний день."
+
+#, python-format
+msgid "Heads up: you have used %(p)s%% of your limit."
+msgstr "Обратите внимание: использовано %(p)s%% лимита."
+
+#, python-format
+msgid "Warning: you have used %(p)s%% of your limit."
+msgstr "Внимание: использовано %(p)s%% лимита."
+
+msgid "Limits and warnings"
+msgstr "Лимиты и предупреждения"
+
+msgid "Manage"
+msgstr "Настроить"
+
+msgid "Marked as paid."
+msgstr "Платёж отмечен."
+
+msgid "Money"
+msgstr "Деньги"
+
+msgid "New month: the limits of the previous one were copied."
+msgstr "Новый месяц: лимиты скопированы из прошлого."
+
+msgid "New payment"
+msgstr "Новый платёж"
+
+msgid "Next:"
+msgstr "Следующий:"
+
+#, python-format
+msgid ""
+"No limit set for this month. Set one to get warnings at %(a)s%%, %(b)s%% and"
+" 100%%."
+msgstr ""
+"Лимит на этот месяц не задан. Задайте его, чтобы получать предупреждения на "
+"%(a)s%%, %(b)s%% и 100%%."
+
+msgid ""
+"No regular payments yet. Start with the largest one, for example the "
+"dormitory."
+msgstr ""
+"Регулярных платежей пока нет. Начните с самого крупного, например с "
+"общежития."
+
+msgid "Nothing left for daily spending"
+msgstr "На каждый день ничего не остаётся"
+
+msgid "Open Kaspi.kz → “My Bank” (Мой Банк) → Kaspi Gold."
+msgstr "Откройте Kaspi.kz → «Мой Банк» → Kaspi Gold."
+
+msgid "Paid"
+msgstr "Оплачено"
+
+msgid "Received"
+msgstr "Получено"
+
+msgid "Payment added."
+msgstr "Платёж добавлен."
+
+msgid "Payment deleted."
+msgstr "Платёж удалён."
+
+msgid "Payments"
+msgstr "Платежи"
+
+msgid "Regular payments"
+msgstr "Регулярные платежи"
+
+msgid "Repeat limits every month"
+msgstr "Повторять лимиты каждый месяц"
+
+msgid "Restore defaults"
+msgstr "Сбросить настройки"
+
+msgid "Restore the default settings?"
+msgstr "Вернуть настройки по умолчанию?"
+
+msgid "Set aside money for regular payments"
+msgstr "Откладывать на регулярные платежи"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+msgid "Show amounts in"
+msgstr "Показывать суммы в"
+
+msgid ""
+"The amount per day does not include payments that are still ahead this "
+"month."
+msgstr ""
+"Сумма «в день» считается без денег на платежи, которые ещё впереди в этом "
+"месяце."
+
+msgid "The rest opens with the “Show more” button."
+msgstr "Остальные откроются кнопкой «Показать ещё»."
+
+msgid ""
+"The transaction is already in the list, for example from the bank statement"
+msgstr "Операция уже есть в списке, например из выписки"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "Transactions on the page"
+msgstr "Операций на странице"
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "When a new month starts, the limits of the previous one are copied."
+msgstr "Когда начинается новый месяц, лимиты копируются из прошлого."
+
+msgid "Yellow, when this part of a limit is spent."
+msgstr "Жёлтое, когда потрачена эта часть лимита."
+
+msgid "You have spent"
+msgstr "Вы потратили"
+
+msgid "You have spent as much as"
+msgstr "Вы потратили столько же, сколько"
+
+#, python-format
+msgid "by %(d)s"
+msgstr "к %(d)s"
+
+msgid "e.g. Dormitory"
+msgstr "например, Общежитие"
+
+#, python-format
+msgid "in the previous month (%(m)s)"
+msgstr "в предыдущем месяце (%(m)s)"
+
+msgid "than"
+msgstr "чем"
+
+msgid "Orange. The red warning at 100% is always on."
+msgstr "Оранжевое. Красное предупреждение на 100% включено всегда."
+
+#, python-format
+msgid "%(d)s, %(n)s day late"
+msgid_plural "%(d)s, %(n)s days late"
+msgstr[0] "%(d)s, просрочен на %(n)s день"
+msgstr[1] "%(d)s, просрочен на %(n)s дня"
+msgstr[2] "%(d)s, просрочен на %(n)s дней"
+
+#, python-format
+msgid "%(d)s, in %(n)s day"
+msgid_plural "%(d)s, in %(n)s days"
+msgstr[0] "%(d)s, через %(n)s день"
+msgstr[1] "%(d)s, через %(n)s дня"
+msgstr[2] "%(d)s, через %(n)s дней"
+
+#, python-format
+msgid ""
+"%(n)s transaction, all limits, regular payments and remembered shops will be"
+" deleted. Your account, categories and settings will stay."
+msgid_plural ""
+"%(n)s transactions, all limits, regular payments and remembered shops will "
+"be deleted. Your account, categories and settings will stay."
+msgstr[0] ""
+"Будет удалено: %(n)s операция, все лимиты, регулярные платежи и запомненные "
+"магазины. Аккаунт, категории и настройки останутся."
+msgstr[1] ""
+"Будет удалено: %(n)s операции, все лимиты, регулярные платежи и запомненные "
+"магазины. Аккаунт, категории и настройки останутся."
+msgstr[2] ""
+"Будет удалено: %(n)s операций, все лимиты, регулярные платежи и запомненные "
+"магазины. Аккаунт, категории и настройки останутся."
+
+msgid "Record"
+msgstr "Записать"
