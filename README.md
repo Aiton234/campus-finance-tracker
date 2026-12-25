@@ -91,7 +91,7 @@ For a real deployment put the app behind HTTPS and remove `DJANGO_SSL_REDIRECT: 
 - `budget/account.py` – account page, password change and reset, deleting data
 - `budget/importers.py` – statement parsing (pypdf), automatic categories, receipt QR parsing
 - `budget/views.py`, `forms.py`, `templates/` – web layer (HTMX returns the `_dashboard.html` fragment)
-- `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files)
+- `static/css/app.css` – the whole design (no inline styles: the CSP allows only own files); its rules are in `CLAUDE.md`
 - `budget/tests/` – unit and integration tests
 - `docs/ai-log.md` – AI usage log required by the course
 
@@ -116,4 +116,4 @@ within 15 minutes. Behind a reverse proxy set `DJANGO_TRUST_PROXY=1`, otherwise 
 
 ## Third-party files
 - Chart.js (MIT), htmx (BSD-2), jsQR 1.4.0 (Apache-2.0) in `static/vendor/`
-- Manrope font (SIL OFL 1.1, via Fontsource) in `static/fonts/`
+- Manrope (text) and Literata (headings, amounts, the ₸ sign) fonts, both SIL OFL 1.1, via Fontsource, in `static/fonts/`

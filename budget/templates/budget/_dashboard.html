@@ -15,7 +15,7 @@
       </div>
     </div>
     {% if daily %}
-    <p class="hero-daily"><b>{% money daily.amount %}</b> {% if daily.days == 1 %}{% trans "can be spent today, the last day of the month" %}{% else %}{% blocktrans count n=daily.days %}a day can be spent until the end of the month ({{ n }} day with today){% plural %}a day can be spent until the end of the month ({{ n }} days with today){% endblocktrans %}{% endif %}</p>
+    <p class="hero-daily"><b>{% money daily.amount %}</b><span>{% if daily.days == 1 %}{% trans "can be spent today, the last day of the month" %}{% else %}{% blocktrans count n=daily.days %}a day can be spent until the end of the month ({{ n }} day with today){% plural %}a day can be spent until the end of the month ({{ n }} days with today){% endblocktrans %}{% endif %}</span></p>
     {% else %}
     <p class="hero-lead">{% trans "Your personal finance assistant: see how much you can still spend this month." %}</p>
     {% endif %}
@@ -180,7 +180,8 @@
         <div class="card-head"><h2><svg class="ic"><use href="#i-list"/></svg>{% trans "Transactions" %}</h2><span class="muted">{{ summary.count }}</span></div>
         {% regroup transactions by date as days %}
         {% for day in days %}
-          <h3 class="day">{{ day.grouper|date:"j E, l" }}</h3>
+          <div class="daygroup">
+          <h3 class="day">{{ day.grouper|date:"j E" }} <span>{{ day.grouper|date:"l" }}</span></h3>
           <ul class="txlist">
           {% for t in day.list %}
             <li class="tx {% if editing.pk == t.pk %}is-editing{% endif %}">
@@ -203,6 +204,7 @@
             </li>
           {% endfor %}
           </ul>
+          </div>
         {% empty %}
           <div class="empty">
             <svg class="ic big"><use href="#i-calendar"/></svg>

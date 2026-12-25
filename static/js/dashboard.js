@@ -3,6 +3,7 @@
 // Colours come from the CSS variables --c0..--c7, so the chart, the legend dots
 // and the transaction avatars always use the same colour for a category.
 let expenseChart = null;
+if (typeof Chart !== "undefined") Chart.defaults.font.family = "Manrope, Tenge, sans-serif";
 
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -39,7 +40,7 @@ function drawChart() {
       responsive: true,
       maintainAspectRatio: false,
       cutout: "72%",
-      animation: { duration: 500 },
+      animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 500 },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -72,6 +73,10 @@ function refresh() {
 }
 
 document.addEventListener("DOMContentLoaded", refresh);
-document.body.addEventListener("htmx:afterSwap", refresh);
+document.body.addEventListener("htmx:afterSwap", () => {
+  // Entry animations are for opening a page, not for every small update.
+  document.body.classList.add("swapped");
+  refresh();
+});
 // Redraw with the right colours when the system switches between light and dark.
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawChart);
